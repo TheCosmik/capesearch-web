@@ -58,6 +58,28 @@ const CAPE_HASH_IDS = {
   '24aafc451aa2cc34ddc7265211678585c0ef4da4d32edb75ecec1bd8b5408381': 'twisted',
 };
 
+// ── "You received an item" notification for whoever claimed a Minecraft account ──
+// Silent no-op when nobody has claimed the profile yet (they'll see the item once they claim it).
+async function notifyItemReceived(cleanUuid, itemName, fromName) {
+  try {
+    const [claimRaw] = await kvPipeline([['GET', `claimed:${cleanUuid}`]]);
+    const owner = claimRaw && claimRaw !== KV_READ_ERROR ? (JSON.parse(claimRaw) || {}).clerkUserId : null;
+    if (!owner) return;
+    const now = Date.now();
+    const notif = JSON.stringify({
+      type: 'item_received',
+      itemName: String(itemName || 'a new item').replace(/[<>]/g, '').slice(0, 60),
+      fromName: String(fromName || 'CapeSearch').replace(/[<>]/g, '').slice(0, 32),
+      profileUuid: cleanUuid,
+      ts: now,
+    });
+    await kvPipeline([
+      ['ZADD', `notifs:${owner}`, String(now), notif],
+      ['ZREMRANGEBYRANK', `notifs:${owner}`, '0', '-51'], // keep last 50
+    ]);
+  } catch { /* a missed notification must never break the grant */ }
+}
+
 // ── Hardcoded site owner (C0smik) — always has Owner role regardless of KV ───
 const OWNER_UUID = '97a449ca635d44da9e021fe62eef5bda';
 
@@ -990,7 +1012,7 @@ module.exports = async function handler(req, res) {
   // POST /api/player-textures?action=grant-item
   // Body: { clerkUserId, targetUuid, itemId }
   if (req.method === 'POST' && req.query.action === 'grant-item') {
-    const { targetUuid, itemId } = req.body || {};
+    const { targetUuid, itemId, itemName } = req.body || {};
     const clerkUserId = await authUser(req); // verified from the Authorization token, never from the body
     if (!clerkUserId) return res.status(401).json({ error: 'Please sign in.' });
     if (!clerkUserId || !targetUuid || !itemId) return res.status(400).json({ error: 'missing fields' });
@@ -1008,6 +1030,7 @@ module.exports = async function handler(req, res) {
     const actorG = await resolveActor(clerkUserId);
     const [tnameG] = await kvPipeline([['GET', `pname:${clean}`]]);
     await auditLog(actorG.name, actorG.uuid, 'item.grant', tnameG || clean, clean, itemId);
+    if (!alreadyOwned) await notifyItemReceived(clean, itemName || itemId, 'CapeSearch staff');
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ ok: true, items });
   }

@@ -78,11 +78,34 @@ async function grantPerks(cleanUuid, packages) {
   const [raw] = await kvPipeline([['GET', `perk-items:${cleanUuid}`]]);
   let items = [];
   try { items = raw ? JSON.parse(raw) : []; } catch { items = []; }
+  const newPkgs = [];
   for (const pkg of packages) {
     const pid = String(pkg.id);
-    if (!items.includes(pid)) items.push(pid);
+    if (!items.includes(pid)) { items.push(pid); newPkgs.push(pkg); }
   }
   cmds.push(['SET', `perk-items:${cleanUuid}`, JSON.stringify(items)]);
+
+  // "You received an item" notification for the profile's owner (if it's claimed)
+  if (newPkgs.length) {
+    try {
+      const [claimRaw] = await kvPipeline([['GET', `claimed:${cleanUuid}`]]);
+      const owner = claimRaw ? (JSON.parse(claimRaw) || {}).clerkUserId : null;
+      if (owner) {
+        const now = Date.now();
+        newPkgs.forEach((pkg, i) => {
+          const notif = JSON.stringify({
+            type: 'item_received',
+            itemName: String(pkg.name || 'a new item').replace(/[<>]/g, '').slice(0, 60),
+            fromName: 'the CapeSearch store',
+            profileUuid: cleanUuid,
+            ts: now + i,
+          });
+          cmds.push(['ZADD', `notifs:${owner}`, String(now + i), notif]);
+        });
+        cmds.push(['ZREMRANGEBYRANK', `notifs:${owner}`, '0', '-51']);
+      }
+    } catch { /* never block a purchase on a notification */ }
+  }
 
   if (cmds.length) await kvPipeline(cmds);
 }

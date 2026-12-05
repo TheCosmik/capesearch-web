@@ -1037,7 +1037,7 @@ async function submitGrant() {
     var r = await fetch('/api/player-textures?action=grant-item', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ clerkUserId: _clerkUserId, targetUuid: targetUuid, itemId: _grantItemId }),
+      body: JSON.stringify({ clerkUserId: _clerkUserId, targetUuid: targetUuid, itemId: _grantItemId, itemName: ((ADMIN_ITEM_CATALOG.find(function(i){ return i.id === _grantItemId; }) || {}).name) || _grantItemId }),
     });
     var d = await r.json();
     if (d.ok) {

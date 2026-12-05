@@ -88,6 +88,7 @@ function _renderBellDrop(drop, notifications) {
 
   var FB = '/head/Steve/32';
   var rows = notifications.map(function(n) {
+    if (n.type === 'item_received') return _itemNotifRow(n);
     var avatar = n.fromMcUuid ? '/head/' + _esc(n.fromMcUuid) + '/32' : FB;
     var href   = n.fromMcUuid ? 'profile.html?name=' + encodeURIComponent(n.fromName) : '#';
     var unseen = !n.seen;
@@ -111,6 +112,26 @@ function _renderBellDrop(drop, notifications) {
   }).join('');
 
   drop.innerHTML = header + rows;
+}
+
+// "🎁 You received <item>" — links to the inventory page
+function _itemNotifRow(n) {
+  var unseen = !n.seen;
+  return '<a href="inventory.html" style="display:flex;align-items:center;gap:.65rem;padding:.6rem .9rem;'
+    + 'text-decoration:none;border-bottom:1px solid #0f1923;'
+    + 'background:' + (unseen ? 'rgba(74,222,128,.06)' : 'none') + ';transition:background .12s" '
+    + 'onmouseover="this.style.background=\'#182030\'" '
+    + 'onmouseout="this.style.background=\'' + (unseen ? 'rgba(74,222,128,.06)' : 'none') + '\'">'
+    +   '<div style="width:32px;height:32px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;'
+    +     'font-size:18px;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.35)">🎁</div>'
+    +   '<div style="flex:1;min-width:0">'
+    +     '<div style="font-size:.82rem;color:#f1f5f9;font-weight:' + (unseen ? '700' : '500') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'
+    +       '<span style="color:#94a3b8;font-weight:400">You received </span>' + _esc(n.itemName || 'a new item')
+    +     '</div>'
+    +     '<div style="font-size:.72rem;color:#64748b;margin-top:1px">from ' + _esc(n.fromName || 'CapeSearch') + ' · ' + _timeAgo(n.ts) + '</div>'
+    +   '</div>'
+    +   (unseen ? '<div style="width:7px;height:7px;border-radius:50%;background:#4ade80;flex-shrink:0"></div>' : '')
+    + '</a>';
 }
 
 async function _toggleBell() {

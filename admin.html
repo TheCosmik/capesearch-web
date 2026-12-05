@@ -91,11 +91,50 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
 .nav-mob a{color:var(--txt2);font-size:.9rem;font-weight:500;padding:.5rem .75rem;border-radius:var(--rad);transition:all .2s;text-decoration:none;display:block}
 .nav-mob a:hover,.nav-mob a.on{color:var(--txt);background:var(--card);text-decoration:none}
 @media(max-width:768px){.nav-links{display:none}.nav-burger{display:block}}
+
+/* ── Phone layout: tables become cards ─────────────────────────────────────── */
+@media(max-width:640px){
+  .wrap{padding:1rem .75rem 2.5rem}
+  .filter-bar{padding:.75rem}
+  .filter-bar select{flex:1 1 140px}
+  .search-wrap{min-width:0;flex:1 1 100%}
+  .tbl-head{padding:.8rem .9rem}
+  /* claimed profiles: one card per player */
+  #profilesTable thead{display:none}
+  #profilesTable,#profilesTable tbody{display:block;width:100%}
+  #profilesTable tr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:.7rem;row-gap:.35rem;align-items:center;padding:.8rem .9rem;border-bottom:1px solid var(--bdr)}
+  #profilesTable tr:last-child{border-bottom:none}
+  #profilesTable td{display:block;padding:0;border:none;min-width:0}
+  #profilesTable td:nth-child(1){grid-column:1;grid-row:1/span 2;width:auto!important}
+  #profilesTable td:nth-child(2){grid-column:2;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #profilesTable td:nth-child(4){grid-column:3;grid-row:1;justify-self:end}
+  #profilesTable td:nth-child(3){grid-column:2;grid-row:2;overflow:hidden;white-space:nowrap}
+  #profilesTable td:nth-child(5){grid-column:3;grid-row:2;justify-self:end;white-space:nowrap}
+  #profilesTable td:nth-child(6){grid-column:1/span 2;grid-row:3}
+  #profilesTable td:nth-child(6) select{width:100%}
+  #profilesTable td:nth-child(7){grid-column:3;grid-row:3;justify-self:end}
+  #profilesTable td[colspan]{grid-column:1/-1;grid-row:auto}
+  /* audit log: one card per entry */
+  #auditLogBody table thead{display:none}
+  #auditLogBody table,#auditLogBody tbody{display:block;width:100%}
+  #auditLogBody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.6rem;row-gap:.3rem;padding:.7rem .9rem}
+  #auditLogBody td{display:block;padding:0!important;min-width:0}
+  #auditLogBody td:nth-child(2){grid-column:1;grid-row:1}
+  #auditLogBody td:nth-child(1){grid-column:2;grid-row:1;justify-self:end}
+  #auditLogBody td:nth-child(3){grid-column:1;grid-row:2}
+  #auditLogBody td:nth-child(4){grid-column:2;grid-row:2;justify-self:end;display:flex!important;align-items:center;gap:.3rem}
+  #auditLogBody td:nth-child(4)::before{content:"→ ";color:var(--muted)}
+  #auditLogBody td:nth-child(5){grid-column:1/-1;grid-row:3;word-break:break-word;color:var(--txt2)}
+  #auditLogBody td[colspan]{grid-column:1/-1;grid-row:auto}
+  /* pop-ups fit the screen */
+  #grantOverlay>div,#invOverlay>div,#invModal{max-width:calc(100vw - 1.5rem)!important;width:calc(100vw - 1.5rem)!important;padding:1.25rem!important}
+}
 </style>
 <script async crossorigin="anonymous"
   data-clerk-publishable-key="pk_live_Y2xlcmsuY2FwZXNlYXJjaC5uZXQk"
   src="https://clerk.capesearch.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
   type="text/javascript"></script>
+<link rel="stylesheet" href="/mobile.css"/>
 </head>
 <body>
 

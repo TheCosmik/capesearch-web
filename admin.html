@@ -158,6 +158,16 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
     <div style="font-size:1.1rem;font-weight:700;margin-bottom:.5rem">Access Denied</div>
     <div style="font-size:.875rem;color:var(--txt2);margin-bottom:1.5rem">This panel is restricted to the site Owner.</div>
     <a href="index.html" class="btn btn-o">← Back to Home</a>
+    <div style="margin-top:1.25rem"><a href="#" id="migrateToggle" style="font-size:.78rem;color:var(--muted)">Owner: just moved the login system to production? Re-link accounts</a></div>
+    <div id="migrateCard" style="display:none;max-width:560px;margin:1.25rem auto 0;text-align:left;background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad2);padding:1.1rem 1.25rem">
+      <div style="font-weight:700;font-size:.95rem;margin-bottom:.35rem">🔁 Re-link accounts to the new login system</div>
+      <div style="font-size:.8rem;color:var(--txt2);line-height:1.55;margin-bottom:.9rem">Moves every user's claimed profiles, follows, notifications, saved lists, comments and reports from their old login ID to their new one. <strong>Preview</strong> shows what would change and changes nothing. Safe to run again.</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-o" id="migratePreview" onclick="runMigration(false)">Preview</button>
+        <button class="btn btn-p" id="migrateApply" onclick="runMigration(true)" disabled>Apply re-link</button>
+      </div>
+      <pre id="migrateOut" style="display:none;margin-top:.9rem;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rad);padding:.75rem;font-size:.78rem;white-space:pre-wrap;color:var(--txt2);max-height:320px;overflow:auto"></pre>
+    </div>
   </div>
 
   <div id="stateNotLoggedIn" style="display:none;text-align:center;padding:4rem 1rem">
@@ -379,6 +389,42 @@ window.addEventListener('load', async function() {
   _clerkUserId = window.Clerk.user.id;
   checkOwnerAccess();
 });
+
+// ── Re-link accounts after the Clerk production switch (owner only; server enforces) ──
+document.addEventListener('click', function(e) {
+  if (e.target && e.target.id === 'migrateToggle') {
+    e.preventDefault();
+    var c = document.getElementById('migrateCard');
+    c.style.display = c.style.display === 'none' ? '' : 'none';
+  }
+});
+async function runMigration(apply) {
+  var out = document.getElementById('migrateOut'), prev = document.getElementById('migratePreview'), app = document.getElementById('migrateApply');
+  if (apply && !confirm('Re-link all accounts now? This moves data from old login IDs to new ones.')) return;
+  prev.disabled = true; app.disabled = true;
+  out.style.display = ''; out.textContent = apply ? 'Re-linking…' : 'Working out what would change…';
+  try {
+    var r = await fetch('/api/player-textures?action=migrate-clerk-ids', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ apply: !!apply }) });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok) { out.textContent = '❌ ' + (d.error || ('Error ' + r.status)); prev.disabled = false; return; }
+    out.textContent =
+      (d.dryRun ? 'PREVIEW — nothing has been changed yet\n\n' : '✅ DONE — accounts re-linked\n\n') +
+      'Users in production: ' + d.productionUsers + '\n' +
+      'Users with an old ID to re-link: ' + d.usersMapped + '\n\n' +
+      'Moved per-user data: ' + d.renamed + '\n' +
+      'Profile claims: ' + d.claims + '\n' +
+      'Follows: ' + d.followers + '\n' +
+      'Comments: ' + d.comments + '\n' +
+      'Reports: ' + d.reports + '\n' +
+      'Total changes: ' + d.writes + '\n' +
+      (d.conflicts && d.conflicts.length ? '\n⚠ Left alone (new account already had data):\n - ' + d.conflicts.join('\n - ') + '\n' : '') +
+      (d.dryRun ? '\nIf this looks right, press Apply re-link.' : '\nReload this page — the admin panel should now open.');
+    prev.disabled = false;
+    app.disabled = !d.dryRun || !d.writes;
+  } catch (e) {
+    out.textContent = '❌ Network error.'; prev.disabled = false;
+  }
+}
 
 function showState(s) {
   document.getElementById('stateLoading').style.display    = s === 'loading'      ? '' : 'none';
@@ -1106,6 +1152,7 @@ var AUDIT_ACTION_META = {
   'claim.server':          { label:'Profile Claimed (in-game)', color:'var(--green)', cat:'claim'},
   'claim.microsoft':       { label:'Profile Claimed (Microsoft)', color:'var(--green)', cat:'claim'},
   'claim.skin':            { label:'Profile Claimed (skin)',  color:'var(--green)',  cat:'claim'},
+  'accounts.migrate':      { label:'Accounts Re-linked',      color:'var(--blue)',   cat:'claim'},
   'holiday.on':            { label:'Holiday Theme On',        color:'#f87171',       cat:'holiday'},
   'holiday.off':           { label:'Holiday Theme Off',       color:'var(--muted)', cat:'holiday'},
 };

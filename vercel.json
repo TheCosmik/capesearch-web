@@ -27,5 +27,10 @@
       "source": "/head/:id",
       "destination": "/api/player-textures?action=head&id=:id"
     }
-  ]
+  ],
+  "functions": {
+    "api/player-textures.js": {
+      "maxDuration": 60
+    }
+  }
 }

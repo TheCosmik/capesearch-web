@@ -6,6 +6,7 @@
 // still works — it just returns an empty history array.
 
 const { authUser } = require('../lib/auth');
+const clerkMigrate = require('../lib/clerk-migrate');
 
 // ── Cape texture hash → cape ID lookup (kept in sync with CAPE_HASH_DATA in profile.html) ──
 const CAPE_HASH_IDS = {
@@ -433,6 +434,43 @@ module.exports = async function handler(req, res) {
   // ── Site holiday theme ────────────────────────────────────────────────────
   // GET  ?action=get-holiday  → { theme }   public; holiday.js on every page reads it
   // POST ?action=set-holiday  { theme: 'christmas' | null }   admins + owners only
+  // ── One-time: re-link site data after moving Clerk from development to production ──
+  // POST ?action=migrate-clerk-ids  { apply: false|true }   owner only (recognised by the new login,
+  // or by the old login id that Clerk's migration stored in external_id, since the owner's data
+  // still sits under the old id until this runs). Needs CLERK_SECRET_KEY = sk_live_... in Vercel.
+  if (req.method === 'POST' && req.query.action === 'migrate-clerk-ids') {
+    res.setHeader('Cache-Control', 'no-store');
+    const me = await authUser(req);
+    if (!me) return res.status(401).json({ error: 'Please sign in.' });
+    const secret = process.env.CLERK_SECRET_KEY;
+    if (!secret || !secret.startsWith('sk_live_')) return res.status(503).json({ error: 'Add the production CLERK_SECRET_KEY (sk_live_…) in Vercel and redeploy first.' });
+    let allowed = await isOwnerByClerkId(me);
+    if (!allowed) {
+      const oldId = await clerkMigrate.fetchExternalId(secret, me).catch(() => null);
+      allowed = !!(oldId && await isOwnerByClerkId(oldId));
+    }
+    if (!allowed) return res.status(403).json({ error: 'Owner only.' });
+    const kv = async (cmds) => {
+      const r = await kvPipeline(cmds);
+      if (r.some(x => x === KV_READ_ERROR)) throw new Error('database request failed');
+      return r;
+    };
+    try {
+      const { map, users } = await clerkMigrate.fetchIdMap(secret);
+      const apply = !!(req.body && req.body.apply === true);
+      const report = await clerkMigrate.migrate(kv, map, { dryRun: !apply });
+      report.productionUsers = users;
+      if (apply) {
+        const actor = await resolveActor(me);
+        await auditLog(actor.name, actor.uuid, 'accounts.migrate', '', '',
+          `Re-linked ${report.usersMapped} accounts: ${report.renamed} keys, ${report.claims} claims, ${report.followers} follows, ${report.comments} comments`);
+      }
+      return res.status(200).json(report);
+    } catch (e) {
+      return res.status(500).json({ error: e.message || 'Migration failed' });
+    }
+  }
+
   if (req.method === 'GET' && req.query.action === 'get-holiday') {
     const [stored] = await kvPipeline([['GET', 'site-holiday']]);
     const theme = HOLIDAY_THEMES.includes(stored) ? stored : null;

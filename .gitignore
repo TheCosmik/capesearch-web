@@ -16,3 +16,6 @@ minecraft-plugin/
 
 # local-only secrets (never commit)
 .secrets/
+
+# Clerk CLI migration runs (contain user data)
+.clerk/

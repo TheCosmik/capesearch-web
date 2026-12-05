@@ -144,6 +144,50 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
 .nav-mob.open{display:flex}
 .nav-mob a{color:var(--txt2);font-size:.9rem;font-weight:500;padding:.5rem .75rem;border-radius:var(--rad);transition:all .2s;text-decoration:none;display:block}
 .nav-mob a:hover,.nav-mob a.on{color:var(--txt);background:var(--card);text-decoration:none}
+/* HERO SEARCH */
+.hero{padding:3.5rem 1rem 2.5rem;background:radial-gradient(ellipse at 50% -20%,rgba(74,222,128,.16),transparent 60%),linear-gradient(135deg,var(--bg2),var(--bg))}
+.hero h1{font-size:2.6rem}
+.hero-s{position:relative;max-width:560px;margin:0 auto}
+.hero-s form{display:flex;background:var(--card);border:1px solid var(--bdr2);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
+.hero-s form:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(74,222,128,.15),0 10px 30px rgba(0,0,0,.35)}
+.hero-s input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--txt);font-size:1.05rem;padding:1rem 1.1rem 1rem 2.9rem}
+.hero-s input::placeholder{color:var(--muted)}
+.hero-s .hsi{position:absolute;left:1.05rem;top:1.55rem;transform:translateY(-50%);font-size:16px;pointer-events:none;opacity:.7}
+.hero-s button{background:var(--green);color:#0a1a0a;border:none;font-weight:700;font-size:.95rem;padding:0 1.5rem;cursor:pointer;transition:background .2s}
+.hero-s button:hover{background:var(--green2)}
+.hero-s .sdrop{text-align:left}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem;margin-top:1rem;font-size:.8rem;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:.4rem;background:var(--card);border:1px solid var(--bdr);border-radius:999px;padding:.22rem .7rem .22rem .3rem;color:var(--txt2);font-size:.8rem;font-weight:600;transition:all .15s}
+.chip img{width:20px;height:20px;border-radius:4px;image-rendering:pixelated}
+.chip:hover{border-color:var(--green);color:var(--txt);text-decoration:none}
+.hstats{display:flex;justify-content:center;flex-wrap:wrap;gap:2.2rem;margin-top:2.2rem}
+.hstat .v{font-size:1.45rem;font-weight:800;color:var(--txt)}
+.hstat .l{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.hstat .v span{color:var(--green)}
+/* NEW-CAPE BANNER */
+.newcape{display:none;align-items:center;gap:1.1rem;background:linear-gradient(100deg,rgba(125,211,252,.13),rgba(74,222,128,.06) 60%,var(--card));border:1px solid rgba(125,211,252,.35);border-radius:var(--rad2);padding:1rem 1.25rem;margin-bottom:2rem;color:inherit;transition:border-color .2s}
+.newcape.show{display:flex}
+.newcape:hover{border-color:#7dd3fc;text-decoration:none}
+.newcape img{height:64px;image-rendering:pixelated;border-radius:4px;flex-shrink:0}
+.newcape .t{font-weight:800;font-size:1.05rem}
+.newcape .d{font-size:.82rem;color:var(--txt2);margin-top:2px}
+.newcape .go{margin-left:auto;flex-shrink:0;font-size:.82rem;font-weight:700;color:#7dd3fc}
+.pill-new{background:#7dd3fc;color:#0b2233;font-size:.62rem;font-weight:800;letter-spacing:.06em;padding:.12rem .45rem;border-radius:999px;margin-right:.45rem;vertical-align:2px}
+/* CAPE SPOTLIGHT */
+.tabs{display:flex;gap:.3rem;flex-wrap:wrap}
+.tab{background:none;border:1px solid var(--bdr);color:var(--txt2);border-radius:999px;padding:.25rem .8rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .15s}
+.tab:hover{color:var(--txt);border-color:var(--bdr2)}
+.tab.on{background:var(--gdim);border-color:var(--green);color:var(--green)}
+.cgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem}
+.cc{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad2);padding:.9rem .6rem .75rem;text-align:center;color:inherit;transition:all .2s;position:relative}
+.cc:hover{border-color:var(--green);background:var(--card2);transform:translateY(-2px);text-decoration:none}
+.cc img{height:72px;image-rendering:pixelated;display:block;margin:0 auto .6rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.cc .n{font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc .o{font-size:.72rem;color:var(--muted);margin-top:2px}
+.cc .bdg{position:absolute;top:.45rem;right:.45rem;margin:0}
+@media(max-width:1000px){.cgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:768px){.hero h1{font-size:1.8rem}.hstats{gap:1.4rem}.newcape .go{display:none}.sec-hd{flex-wrap:wrap;gap:.6rem}}
+@media(max-width:480px){.cgrid{grid-template-columns:repeat(2,1fr)}.hero-s input{font-size:.95rem;padding-right:.5rem}.hero-s button{padding:0 1rem}}
 @media(max-width:768px){.g2{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}.stats{flex-wrap:wrap}.nav-links{display:none}.nav-burger{display:block}.hero h1{font-size:1.7rem}}
 @media(max-width:480px){.g4{grid-template-columns:1fr}}
 </style>
@@ -199,13 +243,44 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
 
 <div class="hero">
   <div class="wrap">
-    <h1>Join <span style="color:var(--txt)">Cape</span><span>Search</span></h1>
-    <p style="font-size:.95rem;margin-bottom:.5rem" data-i18n="index.hero_sub">Look up any Minecraft player’s capes, skins and name history</p>
+    <h1>Find any player’s <span>capes</span></h1>
+    <p style="font-size:1rem;margin-bottom:1.6rem" data-i18n="index.hero_sub">Capes, skins and name history for every Minecraft Java player.</p>
+    <div class="hero-s">
+      <span class="hsi">🔍</span>
+      <form onsubmit="event.preventDefault();var v=document.getElementById('heroQ').value.trim();if(v)location.href=profileUrl(v)">
+        <input id="heroQ" type="text" placeholder="Enter a username or UUID" autocomplete="off" aria-label="Search for a Minecraft player"/>
+        <button type="submit">Search</button>
+      </form>
+      <div class="sdrop" id="heroDrop"></div>
+    </div>
+    <div class="chips" id="chips"><span>Try:</span></div>
+    <div class="hstats" id="hstats"></div>
   </div>
 </div>
 
 
-<div class="wrap" style="padding-top:2.5rem">
+<div class="wrap" style="padding-top:2rem">
+
+  <a class="newcape" id="newcape" href="capes.html">
+    <img id="ncImg" src="" alt=""/>
+    <div>
+      <div class="t"><span class="pill-new">NEW</span><span id="ncName"></span></div>
+      <div class="d"><span id="ncNote"></span> · <b id="ncCount" style="color:var(--txt)"></b> owners so far</div>
+    </div>
+    <span class="go">See who has it →</span>
+  </a>
+
+  <div class="sec" style="padding-top:0">
+    <div class="sec-hd">
+      <div class="sec-title"><span class="ic">🛡</span> Cape Spotlight</div>
+      <div class="tabs">
+        <button class="tab on" data-t="new">Newest</button>
+        <button class="tab" data-t="rare">Rarest</button>
+        <button class="tab" data-t="top">Most owned</button>
+      </div>
+    </div>
+    <div class="cgrid" id="cgrid"></div>
+  </div>
 
   <div class="g2" style="margin-bottom:2rem">
     <div>
@@ -258,28 +333,61 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
     <div class="foot-brand"><div class="fl">Cape<span>Search</span></div><p>Not affiliated with Mojang or Microsoft.</p></div>
     <div class="foot-col"><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="capes.html">Capes</a></li><li><a href="servers.html">Servers</a></li><li><a href="#">API</a></li></ul></div>
   </div>
-  <div class="foot-bot" data-i18n="footer.copyright">Copyright &copy; 2026 NameSearch. All rights reserved.</div>
+  <div class="foot-bot" data-i18n="footer.copyright">Copyright &copy; 2026 CapeSearch. All rights reserved.</div>
 </footer>
 
 <script>
 // ── DATA ──────────────────────────────────────────────────────────────────────
+// Cape list + owner counts (same as capes.html; refreshed by /howmany)
 var CAPES=[
-  {id:'migrator',name:'Migrator Cape',wearers:8420311,color:'#6366f1',rare:false},
-  {id:'vanilla',name:'Vanilla Cape',wearers:2140000,color:'#f59e0b',rare:false},
-  {id:'minecon11',name:'MineCon 2011',wearers:4200,color:'#10b981',rare:true},
-  {id:'minecon12',name:'MineCon 2012',wearers:7800,color:'#10b981',rare:true},
-  {id:'minecon13',name:'MineCon 2013',wearers:11200,color:'#10b981',rare:true},
-  {id:'minecon15',name:'MineCon 2015',wearers:14600,color:'#10b981',rare:true},
-  {id:'minecon16',name:'MineCon 2016',wearers:19800,color:'#10b981',rare:true},
-  {id:'earth',name:'Minecraft Earth',wearers:311000,color:'#22d3ee',rare:false},
-  {id:'birthday',name:'Birthday Cape',wearers:95400,color:'#f472b6',rare:false},
-  {id:'follower',name:'Follower Cape',wearers:432100,color:'#a78bfa',rare:false},
-  {id:'mojang',name:'Mojang Cape',wearers:1240,color:'#ef4444',rare:true},
-  {id:'translator',name:'Translator Cape',wearers:3100,color:'#f97316',rare:true},
-  {id:'cobalt',name:'Cobalt Cape',wearers:890,color:'#3b82f6',rare:true},
-  {id:'scrolls',name:'Scrolls Champion',wearers:2240,color:'#8b5cf6',rare:true},
-  {id:'turtle',name:'Turtle Cape',wearers:560400,color:'#84cc16',rare:false},
-  {id:'cherry',name:'Cherry Blossom',wearers:287600,color:'#fb7185',rare:false},
+  {id:'migrator',    name:'Migrator Cape',          wearers:6174023,color:'#6366f1',rare:false},
+  {id:'pan',         name:'Pan Cape',               wearers:3708792,color:'#f9a8d4',rare:false},
+  {id:'anniversary15',name:'15th Anniversary',      wearers:1580935,color:'#eab308',rare:false},
+  {id:'common',      name:'Common Cape',            wearers:1573880,color:'#94a3b8',rare:false},
+  {id:'vanilla',     name:'Vanilla Cape',           wearers:697378, color:'#f59e0b',rare:false},
+  {id:'cherry',      name:'Cherry Blossom',         wearers:591782, color:'#fb7185',rare:false},
+  {id:'purpleheart', name:'Purple Heart',           wearers:519323, color:'#7c3aed',rare:false},
+  {id:'follower',    name:"Follower's Cape",        wearers:489831, color:'#a78bfa',rare:false},
+  {id:'menace',      name:'Menace Cape',            wearers:450832, color:'#ef4444',rare:false},
+  {id:'copper',      name:'Copper Cape',            wearers:303319, color:'#c2410c',rare:false},
+  {id:'home',        name:'Home Cape',              wearers:285450, color:'#fbbf24',rare:false},
+  {id:'mojangoffice',name:'Mojang Office',          wearers:211459, color:'#ef4444',rare:true},
+  {id:'yearn',       name:'Yearn Cape',             wearers:179806, color:'#c084fc',rare:false},
+  {id:'founders',    name:"Founder's Cape",         wearers:189785, color:'#22d3ee',rare:false},
+  {id:'zombiehorse', name:'Zombie Horse',           wearers:162619, color:'#4ade80',rare:true},
+  {id:'mcc15',       name:'MCC 15th Year',          wearers:132456, color:'#f59e0b',rare:true},
+  {id:'aurora',      name:'Aurora Cape',            wearers:375823, color:'#38bdf8',rare:true},
+  {id:'snowgolem',   name:'Snow Golem Cape',        wearers:20654,  color:'#7dd3fc',rare:true},
+  {id:'builder',     name:'Builder Cape',           wearers:199953,  color:'#a0704a',rare:true},
+  {id:'experience',  name:'Minecraft Experience',   wearers:61364,  color:'#84cc16',rare:false},
+  {id:'twisted',     name:'Twisted Cape',           wearers:80532,  color:'#14b8a6',rare:false},
+  {id:'hero',        name:'Hero Cape',              wearers:86674,  color:'#dc2626',rare:false},
+  {id:'minecon16',   name:'MineCon 2016',           wearers:7272,   color:'#10b981',rare:true},
+  {id:'minecon15',   name:'MineCon 2015',           wearers:6807,   color:'#10b981',rare:true},
+  {id:'minecon13',   name:'MineCon 2013',           wearers:6176,   color:'#10b981',rare:true},
+  {id:'crafter',     name:'Crafter Cape',           wearers:6129,   color:'#c8a052',rare:true},
+  {id:'minecon12',   name:'MineCon 2012',           wearers:4058,   color:'#10b981',rare:true},
+  {id:'minecon11',   name:'MineCon 2011',           wearers:3540,   color:'#10b981',rare:true},
+  {id:'moonlighttrail',name:'Moonlight Trail',      wearers:16376,   color:'#1e3a8a',rare:true},
+  {id:'realmsmapper',name:'Realms Mapmaker',        wearers:441,    color:'#06b6d4',rare:true},
+  {id:'mojang',      name:'Mojang Cape',            wearers:214,    color:'#ef4444',rare:true},
+  {id:'mojangstudios',name:'Mojang Studios',        wearers:209,    color:'#ef4444',rare:true},
+  {id:'translator',  name:'Translator Cape',        wearers:111,     color:'#f97316',rare:true},
+  {id:'mojiramod',   name:'Mojira Moderator',       wearers:51,     color:'#ef4444',rare:true},
+  {id:'mojangclassic',name:'Mojang (Classic)',      wearers:30,     color:'#ef4444',rare:true},
+  {id:'cobalt',      name:'Cobalt Cape',            wearers:18,     color:'#3b82f6',rare:true},
+  {id:'scrolls',     name:'Scrolls Champion',       wearers:9,      color:'#8b5cf6',rare:true},
+  {id:'translatorcn',name:'Translator (Chinese)',   wearers:3,      color:'#f97316',rare:true},
+  {id:'turtle',      name:'Turtle Cape',            wearers:3,      color:'#84cc16',rare:true},
+  {id:'valentine',   name:'Valentine Cape',         wearers:2,      color:'#f43f5e',rare:true},
+  {id:'birthday',    name:'Birthday Cape',          wearers:1,      color:'#f472b6',rare:true},
+  {id:'db',          name:'dB Cape',               wearers:1,      color:'#10b981',rare:true},
+  {id:'millionth',   name:'Millionth Customer',     wearers:1,      color:'#fbbf24',rare:true},
+  {id:'oxeye',       name:'Oxeye Cape',             wearers:1,      color:'#fde68a',rare:true},
+  {id:'prismarine',  name:'Prismarine Cape',        wearers:1,      color:'#06b6d4',rare:true},
+  {id:'snowman',     name:'Snowman Cape',           wearers:1,      color:'#bfdbfe',rare:true},
+  {id:'spade',       name:'Spade Cape',             wearers:1,      color:'#94a3b8',rare:true},
+  {id:'translatorjp',name:'Translator (Japanese)', wearers:1,      color:'#f97316',rare:true},
 ];
 var PLAYERS=[
   {name:'Dream',uuid:'69e76b14-1d14-4b87-9b5b-01b32e9b6f4c',cape:'minecon16',followers:'1.2M'},
@@ -291,7 +399,7 @@ var PLAYERS=[
   {name:'Quackity',uuid:'5a9a9e45-d9ea-49cf-a23f-a8e27f0e2c26',cape:'earth',followers:'412K'},
   {name:'Sapnap',uuid:'cdb5b06a-2a89-4fcd-a4bf-63e0b02f8e84',cape:'birthday',followers:'387K'},
 ];
-var EMOJIS={migrator:'🟣',vanilla:'🟡',minecon11:'🏆',minecon12:'🏆',minecon13:'🏆',minecon15:'🏆',minecon16:'🏆',earth:'🌍',birthday:'🎂',follower:'💜',mojang:'🔴',translator:'🟠',cobalt:'🔵',scrolls:'🎲',turtle:'🐢',cherry:'🌸'};
+var EMOJIS={snowgolem:'❄',hero:'🦸',twisted:'🌀',aurora:'🌌',builder:'🧱',crafter:'🛠',migrator:'🟣',vanilla:'🟡',minecon11:'🏆',minecon12:'🏆',minecon13:'🏆',minecon15:'🏆',minecon16:'🏆',earth:'🌍',birthday:'🎂',follower:'💜',mojang:'🔴',translator:'🟠',cobalt:'🔵',scrolls:'🎲',turtle:'🐢',cherry:'🌸'};
 // Hash → cape ID (mirrors CAPE_HASH_IDS in player-textures.js).
 // Used client-side so old KV entries (written before capeId was stored) still resolve correctly.
 var HASH_IDS={
@@ -395,6 +503,11 @@ var CAPE_IMGS={
 };
 var UUIDS={dream:'69e76b14-1d14-4b87-9b5b-01b32e9b6f4c',technoblade:'b876ec32-e396-476b-a115-8438d83c67d4',tommyinnit:'e94de2df-60c0-4dea-baa2-e4c29d82cbb8',notch:'069a79f4-44e9-4726-a5be-fca90e38aaf5',ph1lza:'a5704282-91f1-400e-9e8e-e57d29562e70',skeppy:'d0e05de7-6067-454d-beae-c4dc7ad2ed9c',wilbur:'39f6d1b3-6fe2-44cc-8a70-3e5dace3c5d2',quackity:'5a9a9e45-d9ea-49cf-a23f-a8e27f0e2c26',sapnap:'cdb5b06a-2a89-4fcd-a4bf-63e0b02f8e84'};
 
+function profileUrl(n){return 'profile.html?name='+encodeURIComponent(n)}
+var NAMES={};CAPES.forEach(function(c){NAMES[c.id]=c.name});
+// Newest capes first (update when a cape is added). The banner shows NEW_CAPE until its end date.
+var NEWEST=['snowgolem','hero','twisted','aurora','builder','crafter'];
+var NEW_CAPE={id:'snowgolem',note:'Minecraft Dungeons II promo, Dec 1–31',until:'2027-01-08'};
 function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n.toLocaleString()}
 function av(uuid){return'/head/'+uuid+'/64'}
 function avN(name){return'/head/'+encodeURIComponent(name)+'/32'}
@@ -441,7 +554,7 @@ function renderFeed(changes){
       '<img src="/head/'+c.uuid+'/32" onerror="this.src=\''+FB+'\'" alt="'+c.name+'"/>'+
       '<div class="fi-info">'+
         '<div class="fi-name"><a href="profile.html?name='+encodeURIComponent(c.name)+'">'+c.name+'</a></div>'+
-        '<div class="fi-detail">Cached on CapeSearch</div>'+
+        '<div class="fi-detail">'+(capeId&&NAMES[capeId]?'Seen wearing <span class="cn">'+NAMES[capeId]+'</span>':'Cape spotted')+'</div>'+
       '</div>'+
       '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">'+
         capeEl+
@@ -467,11 +580,11 @@ function renderPlayers(profiles){
     return;
   }
   el.innerHTML=profiles.map(function(p,i){
-    var views=p.views>=1000?(p.views/1000).toFixed(1)+'K views':p.views+' views';
+    var views=p.views>=1000?(p.views/1000).toFixed(1)+'K views':p.views>=100?p.views+' views':'Trending this month';
     return '<a href="profile.html?name='+encodeURIComponent(p.name)+'" class="pc">'+
       '<img src="'+avN(p.name)+'" onerror="this.src=\''+FB+'\'" alt="'+p.name+'"/>'+
       '<div style="min-width:0;flex:1"><div class="pn">'+p.name+'</div>'+
-      '<div class="pm">👁 '+views+'</div></div>'+
+      '<div class="pm">'+(p.views>=100?'👁 ':'🔥 ')+views+'</div></div>'+
       '<span style="font-size:.75rem;color:var(--muted);flex-shrink:0">#'+(i+1)+'</span></a>';
   }).join('');
 }
@@ -565,8 +678,46 @@ function toggleFaq(btn){
   ans.style.display=isOpen?'none':'block';
 }
 
+function capeById(id){return CAPES.find(function(c){return c.id===id})}
+function renderSpotlight(kind){
+  var list;
+  if(kind==='new') list=NEWEST.map(capeById).filter(Boolean);
+  else if(kind==='rare') list=CAPES.filter(function(c){return c.wearers>=9&&CAPE_IMGS[c.id]}).sort(function(a,b){return a.wearers-b.wearers}).slice(0,6);
+  else list=CAPES.slice().sort(function(a,b){return b.wearers-a.wearers}).slice(0,6);
+  document.getElementById('cgrid').innerHTML=list.map(function(c,i){
+    var bdg=kind==='new'&&i===0?'<span class="bdg pill-new">NEW</span>':'';
+    return '<a class="cc" href="capes.html#'+c.id+'">'+bdg+'<img src="'+CAPE_IMGS[c.id]+'" alt="" loading="lazy"/>'+
+      '<div class="n">'+c.name+'</div><div class="o">'+c.wearers.toLocaleString('en-US')+' owners</div></a>';
+  }).join('');
+}
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===b)});renderSpotlight(b.dataset.t);
+})});
+(function(){
+  var total=CAPES.reduce(function(a,c){return a+c.wearers},0);
+  var newest=capeById(NEWEST[0]);
+  document.getElementById('hstats').innerHTML=
+    '<div class="hstat"><div class="v">'+(total/1e6).toFixed(1)+'<span>M</span></div><div class="l">Capes owned</div></div>'+
+    (newest?'<div class="hstat"><div class="v">'+(EMOJIS[newest.id]||'✨')+' '+newest.name.replace(/ Cape$/,'')+'</div><div class="l">Newest cape</div></div>':'');
+  var chips=document.getElementById('chips');
+  ['C0smik','Dream','Notch','jeb_'].forEach(function(n){
+    chips.insertAdjacentHTML('beforeend','<a class="chip" href="'+profileUrl(n)+'"><img src="'+avN(n)+'" alt=""/>'+n+'</a>');
+  });
+  var nc=capeById(NEW_CAPE.id), el=document.getElementById('newcape');
+  if(nc&&Date.now()<Date.parse(NEW_CAPE.until)){
+    el.href='capes.html#'+nc.id;
+    document.getElementById('ncImg').src=CAPE_IMGS[nc.id]||'';
+    document.getElementById('ncImg').alt=nc.name;
+    document.getElementById('ncName').textContent=nc.name;
+    document.getElementById('ncNote').textContent=NEW_CAPE.note;
+    document.getElementById('ncCount').textContent=nc.wearers.toLocaleString('en-US');
+    el.classList.add('show');
+  }
+})();
+renderSpotlight('new');
 loadRecentCapes();loadTopProfiles();
 setupSearch('navQ','navDrop');
+setupSearch('heroQ','heroDrop');
 </script>
 <script src="lang.js"></script>
 <script src="clerk-auth.js"></script>

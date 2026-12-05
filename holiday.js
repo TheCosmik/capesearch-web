@@ -16,7 +16,8 @@
   // ── Christmas ───────────────────────────────────────────────────────────────
   var CHRISTMAS_CSS = [
     /* lights hang from the bottom of the nav bar, over the top of the page header */
-    '.hol-lights-wrap{position:relative;height:0;z-index:60;pointer-events:none}',
+    /* above page headers/banners, below the nav bar (99) and pop-ups (500) */
+    '.hol-lights-wrap{position:relative;height:0;z-index:98;pointer-events:none}',
     '.hol-lights{position:absolute;top:0;left:0;right:0;height:78px;margin:0;padding:14px 0 0;list-style:none;white-space:nowrap;overflow:hidden;text-align:center;pointer-events:none}',
     '.hol-lights li{position:relative;display:inline-block;width:11px;height:24px;margin:0 22px;border-radius:50%;background:var(--c);box-shadow:0 4px 22px 3px var(--c);animation:holflash 1.2s ease-in-out infinite alternate;animation-delay:var(--d)}',
     '.hol-lights li:nth-child(odd){transform:translateY(5px) rotate(-8deg)}',

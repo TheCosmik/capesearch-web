@@ -56,6 +56,7 @@ const NAME_MAP = {
   'Crafter':               'crafter',
   'Builder':               'builder',
   'Aurora':                'aurora',
+  'Snow Golem':            'snowgolem',
   'Hero':                  'hero',
   'Twisted':               'twisted',
 };

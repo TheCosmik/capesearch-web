@@ -178,6 +178,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
       <a href="#sec-profiles" class="btn btn-o btn-sm">👥 Profiles</a>
       <a href="#sec-reports"  class="btn btn-o btn-sm">🚩 Reports</a>
       <a href="#sec-audit"    class="btn btn-o btn-sm">📋 Audit Log</a>
+      <a href="#sec-holidays" class="btn btn-o btn-sm">🎉 Holidays</a>
       <a href="#sec-items"    class="btn btn-o btn-sm" id="jumpItems">🎒 Inventory Items</a>
     </div>
 
@@ -190,6 +191,17 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
       <div style="display:flex;align-items:center;gap:.75rem;flex-shrink:0">
         <span id="betaEnrollStatus" style="font-size:.82rem;font-weight:700;color:var(--muted)">Checking…</span>
         <button id="betaEnrollToggle" onclick="toggleBetaEnrollment()" class="btn btn-o" style="min-width:100px">…</button>
+      </div>
+    </div>
+
+    <!-- Holidays: site-wide seasonal themes (admins + owners) -->
+    <div class="tbl-card" id="sec-holidays" style="margin-bottom:1.25rem">
+      <div class="tbl-head">
+        <span class="tbl-title">🎉 Holidays</span>
+        <span style="font-size:.75rem;color:var(--muted)">Decorates every page of the site · one theme at a time · visitors see changes within about a minute</span>
+      </div>
+      <div id="holidayList" style="padding:1rem 1.1rem;display:grid;gap:.75rem">
+        <div style="color:var(--muted);font-size:.85rem">Loading…</div>
       </div>
     </div>
 
@@ -269,6 +281,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
               <option value="vip">💎 VIP</option>
               <option value="beta">🧪 Beta</option>
               <option value="report">🚩 Reports</option>
+              <option value="holiday">🎉 Holidays</option>
             </select>
             <button class="btn btn-o btn-sm" onclick="loadAuditLog()">↻ Refresh</button>
           </div>
@@ -414,6 +427,7 @@ function loadPanel(profiles) {
   renderTable(profiles);
   loadReports();
   loadAuditLog();
+  loadHolidays();
 }
 
 function statCard(icon, label, val) {
@@ -742,6 +756,67 @@ function toggleVip(btn) {
   });
 }
 
+// ── Holidays ──────────────────────────────────────────────────────────────────
+// Themes live in /holiday.js; the server only stores which one is on (HOLIDAY_THEMES in player-textures.js).
+var HOLIDAYS = [
+  { id:'christmas', emoji:'🎄', name:'Christmas',
+    desc:'Twinkling lights under the menu bar, falling snow (visitors can switch it off), snowbanks on page headers, snow on cards and a "Happy Holidays" greeting on the home page.' },
+];
+var _holidayCurrent = null;
+
+function renderHolidays() {
+  var el = document.getElementById('holidayList');
+  if (!el) return;
+  el.innerHTML = HOLIDAYS.map(function(h) {
+    var on = _holidayCurrent === h.id;
+    return '<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--bg2);border:1px solid ' + (on ? 'rgba(248,113,113,.45)' : 'var(--bdr)') + ';border-radius:var(--rad2);padding:.9rem 1rem">' +
+      '<div style="font-size:1.8rem;line-height:1">' + h.emoji + '</div>' +
+      '<div style="flex:1;min-width:220px">' +
+        '<div style="font-weight:700;font-size:.92rem;margin-bottom:.15rem">' + h.name + '</div>' +
+        '<div style="font-size:.78rem;color:var(--txt2);line-height:1.5">' + h.desc + '</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">' +
+        '<span style="font-size:.82rem;font-weight:700;color:' + (on ? 'var(--green)' : 'var(--red)') + '">' + (on ? '🟢 On' : '🔴 Off') + '</span>' +
+        '<a class="btn btn-o btn-sm" href="index.html?holiday=' + h.id + '" target="_blank" rel="noopener" title="See it on the home page without switching it on for everyone">👁 Preview</a>' +
+        '<button class="btn ' + (on ? 'btn-o' : 'btn-p') + '" style="min-width:96px" onclick="setHoliday(' + (on ? 'null' : '\'' + h.id + '\'') + ', this)">' + (on ? 'Turn Off' : 'Turn On') + '</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function loadHolidays() {
+  try {
+    var r = await fetch('/api/player-textures?action=get-holiday&fresh=' + Date.now());
+    if (r.ok) { var d = await r.json(); _holidayCurrent = d.theme || null; }
+  } catch {}
+  renderHolidays();
+}
+
+async function setHoliday(theme, btn) {
+  var h = HOLIDAYS.find(function(x){ return x.id === (theme || _holidayCurrent); });
+  var label = h ? h.name : 'Holiday theme';
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  try {
+    var r = await fetch('/api/player-textures?action=set-holiday', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ theme: theme }),
+    });
+    if (r.ok) {
+      var d = await r.json();
+      _holidayCurrent = d.theme || null;
+      try { if (_holidayCurrent) localStorage.setItem('cs-holiday', _holidayCurrent); else localStorage.removeItem('cs-holiday'); } catch (e) {}
+      showToast(_holidayCurrent ? '🎉 ' + label + ' is now on across the site.' : '✅ ' + label + ' turned off.');
+      loadAuditLog();
+    } else {
+      showToast(r.status === 403 ? '❌ Admins and owners only.' : '❌ Could not change the holiday theme.');
+    }
+  } catch {
+    showToast('❌ Network error.');
+  }
+  renderHolidays();
+}
+
 // ── Beta enrollment controls ──────────────────────────────────────────────────
 function updateBetaEnrollUI(enabled) {
   var statusEl  = document.getElementById('betaEnrollStatus');
@@ -1027,6 +1102,8 @@ var AUDIT_ACTION_META = {
   'beta.remove':           { label:'Beta Removed',            color:'var(--muted)', cat:'beta' },
   'report.dismiss':        { label:'Report Dismissed',        color:'var(--txt2)',  cat:'report'},
   'report.dismiss.delete': { label:'Report + Comment Deleted',color:'var(--red)',   cat:'report'},
+  'holiday.on':            { label:'Holiday Theme On',        color:'#f87171',       cat:'holiday'},
+  'holiday.off':           { label:'Holiday Theme Off',       color:'var(--muted)', cat:'holiday'},
 };
 
 var _auditAllEntries = [];

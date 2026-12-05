@@ -417,6 +417,9 @@ async function handleHead(req, res) {
   }
 }
 
+// Holiday themes that admins can switch on (must match THEMES in /holiday.js)
+const HOLIDAY_THEMES = ['christmas'];
+
 // ── Main handler ──────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -426,6 +429,33 @@ module.exports = async function handler(req, res) {
 
   // ── Player head image (public, CDN-cached) ────────────────────────────────
   if (req.method === 'GET' && req.query.action === 'head') return handleHead(req, res);
+
+  // ── Site holiday theme ────────────────────────────────────────────────────
+  // GET  ?action=get-holiday  → { theme }   public; holiday.js on every page reads it
+  // POST ?action=set-holiday  { theme: 'christmas' | null }   admins + owners only
+  if (req.method === 'GET' && req.query.action === 'get-holiday') {
+    const [stored] = await kvPipeline([['GET', 'site-holiday']]);
+    const theme = HOLIDAY_THEMES.includes(stored) ? stored : null;
+    // Short CDN cache: a change reaches every visitor within about a minute
+    res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=30');
+    return res.status(200).json({ theme });
+  }
+  if (req.method === 'POST' && req.query.action === 'set-holiday') {
+    const clerkUserId = await authUser(req); // verified from the Authorization token, never from the body
+    if (!clerkUserId) return res.status(401).json({ error: 'Please sign in.' });
+    if (!(await isAdminOrOwnerByClerkId(clerkUserId))) return res.status(403).json({ error: 'Admin access required' });
+    const raw = (req.body || {}).theme;
+    const theme = raw == null || raw === '' ? null : String(raw);
+    if (theme !== null && !HOLIDAY_THEMES.includes(theme)) return res.status(400).json({ error: 'Unknown theme' });
+    const [prev] = await kvPipeline([['GET', 'site-holiday']]);
+    await kvPipeline(theme ? [['SET', 'site-holiday', theme]] : [['DEL', 'site-holiday']]);
+    if ((prev || null) !== theme) {
+      const actor = await resolveActor(clerkUserId);
+      await auditLog(actor.name, actor.uuid, theme ? 'holiday.on' : 'holiday.off', '', '', theme || prev || '');
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({ ok: true, theme });
+  }
 
   // ── Name history proxy (laby.net — avoids CORS from the browser) ─────────
   // Called as /api/player-textures?action=names&uuid={hyphenated-uuid}

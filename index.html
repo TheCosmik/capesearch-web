@@ -595,11 +595,11 @@ function renderPlayers(profiles){
     return;
   }
   el.innerHTML=profiles.map(function(p,i){
-    var views=p.views>=1000?(p.views/1000).toFixed(1)+'K views':p.views>=100?p.views+' views':'Trending this month';
+    var views=p.views>=1000?(p.views/1000).toFixed(1)+'K views':p.views+(p.views===1?' view':' views');
     return '<a href="profile.html?name='+encodeURIComponent(p.name)+'" class="pc">'+
       '<img src="'+avN(p.name)+'" onerror="this.src=\''+FB+'\'" alt="'+p.name+'"/>'+
       '<div style="min-width:0;flex:1"><div class="pn">'+p.name+'</div>'+
-      '<div class="pm">'+(p.views>=100?'👁 ':'🔥 ')+views+'</div></div>'+
+      '<div class="pm">👁 '+views+' this month</div></div>'+
       '<span style="font-size:.75rem;color:var(--muted);flex-shrink:0">#'+(i+1)+'</span></a>';
   }).join('');
 }

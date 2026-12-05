@@ -215,6 +215,23 @@ module.exports = async function handler(req, res) {
   }
 
   // action=followers
+  // Current, correctly-spelled Minecraft names for a list of UUIDs. The names saved with a follow or a
+  // notification are snapshots (they can be stale or mis-cased), so lists prefer these.
+  async function currentNames(uuids) {
+    const ids = uuids.map(u => String(u || '').replace(/-/g, '').toLowerCase());
+    if (!ids.length) return [];
+    const res = await kvPipeline(url, token, [
+      ...ids.map(u => ['GET', `pname:${u}`]),
+      ...ids.map(u => ['GET', `tex:${u}`]),
+    ]);
+    return ids.map((u, i) => {
+      if (!/^[0-9a-f]{32}$/.test(u)) return null;
+      if (typeof res[i] === 'string' && res[i]) return res[i];
+      try { const t = JSON.parse(res[ids.length + i]); if (t && t.name) return String(t.name); } catch {}
+      return null;
+    });
+  }
+
   if (action === 'followers') {
     const { uuid } = req.query;
     if (!uuid) return res.status(400).json({ error: 'uuid required' });
@@ -239,6 +256,8 @@ module.exports = async function handler(req, res) {
       } catch {}
       return { name, mcUuid }; // the follower's account id stays private
     });
+    const fresh = await currentNames(followers.map(f => f.mcUuid));
+    followers.forEach((f, i) => { if (fresh[i]) f.name = fresh[i]; });
 
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ followers });
@@ -268,6 +287,9 @@ module.exports = async function handler(req, res) {
         } catch {}
       }
     }
+
+    const freshFrom = await currentNames(notifications.map(n => n.fromMcUuid));
+    notifications.forEach((n, i) => { if (freshFrom[i]) n.fromName = freshFrom[i]; });
 
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ notifications, unseenCount });

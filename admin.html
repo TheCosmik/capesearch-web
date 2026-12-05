@@ -282,6 +282,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
               <option value="beta">🧪 Beta</option>
               <option value="report">🚩 Reports</option>
               <option value="holiday">🎉 Holidays</option>
+              <option value="claim">🔒 Claims</option>
             </select>
             <button class="btn btn-o btn-sm" onclick="loadAuditLog()">↻ Refresh</button>
           </div>
@@ -1102,6 +1103,9 @@ var AUDIT_ACTION_META = {
   'beta.remove':           { label:'Beta Removed',            color:'var(--muted)', cat:'beta' },
   'report.dismiss':        { label:'Report Dismissed',        color:'var(--txt2)',  cat:'report'},
   'report.dismiss.delete': { label:'Report + Comment Deleted',color:'var(--red)',   cat:'report'},
+  'claim.server':          { label:'Profile Claimed (in-game)', color:'var(--green)', cat:'claim'},
+  'claim.microsoft':       { label:'Profile Claimed (Microsoft)', color:'var(--green)', cat:'claim'},
+  'claim.skin':            { label:'Profile Claimed (skin)',  color:'var(--green)',  cat:'claim'},
   'holiday.on':            { label:'Holiday Theme On',        color:'#f87171',       cat:'holiday'},
   'holiday.off':           { label:'Holiday Theme Off',       color:'var(--muted)', cat:'holiday'},
 };

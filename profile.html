@@ -250,6 +250,8 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
 .foot-col ul a{font-size:.83rem;color:var(--txt2);text-decoration:none}
 .foot-col ul a:hover{color:var(--green)}
 .foot-bot{max-width:1200px;margin:1.25rem auto 0;padding-top:.9rem;border-top:1px solid var(--bdr);font-size:.72rem;color:var(--muted);text-align:center}
+.claim-spin{width:12px;height:12px;border:2px solid var(--bdr2);border-top-color:var(--green);border-radius:50%;animation:claimspin .8s linear infinite;flex-shrink:0}
+@keyframes claimspin{to{transform:rotate(360deg)}}
 </style>
 <script async crossorigin="anonymous"
   data-clerk-publishable-key="pk_test_c3RlYWR5LWZpbGx5LTY4LmNsZXJrLmFjY291bnRzLmRldiQ"
@@ -469,37 +471,32 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
       <div style="font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:.7rem;text-align:center">Sign in with the Microsoft account that owns this Minecraft profile. We only read your Minecraft username &mdash; your password is never shown to us and nothing from your Microsoft account is stored.</div>
       <div id="claimMsError" style="display:none;margin-top:.7rem;font-size:.8rem;color:#f87171;text-align:center"></div>
     </div>
-    <!-- Skin verification: the way profiles are claimed -->
-    <div id="claimSkinSection" style="display:none;margin-bottom:1.25rem">
-      <div id="claimSkinMain">
-        <div style="display:flex;gap:1rem;align-items:center;background:var(--bg);border:1px solid var(--bdr);border-radius:var(--rad2);padding:1rem;margin-bottom:1.1rem">
-          <img id="claimSkinPreview" alt="Your one-time verification skin" width="64" height="64" style="width:64px;height:64px;image-rendering:pixelated;border-radius:6px;background:var(--bg2);flex-shrink:0">
-          <div style="font-size:.82rem;color:var(--txt2);line-height:1.5">This is your <strong style="color:var(--txt)">one-time verification skin</strong>. It only works for you, only for <span id="claimSkinTimer" style="color:var(--txt);font-weight:600">15:00</span>, and you can switch back to your normal skin right after.</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:.8rem;margin-bottom:1.1rem">
+    <!-- In-game verification on play.capesearch.net: the way profiles are claimed -->
+    <div id="claimServerSection" style="display:none;margin-bottom:1.25rem">
+      <div id="claimServerMain">
+        <div style="display:flex;flex-direction:column;gap:.95rem;margin-bottom:1.1rem">
           <div style="display:flex;gap:.85rem;align-items:flex-start"><div style="background:var(--green);color:#0f1923;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px">1</div>
-            <div style="font-size:.875rem;padding-top:2px;min-width:0"><strong style="color:var(--txt)">Save your current skin</strong> so you can put it back afterwards<br>
-              <a id="claimOrigLink" class="btn btn-o btn-sm" href="#" style="display:none;margin-top:.45rem;text-decoration:none">Download my current skin</a>
-              <div id="claimOrigInfo" style="font-size:.76rem;color:var(--muted);margin-top:.35rem;line-height:1.45">Looking up your current skin…</div></div></div>
+            <div style="font-size:.875rem;padding-top:2px;min-width:0;flex:1">Join our server in <strong style="color:var(--txt)">Minecraft Java</strong> as <strong style="color:var(--txt)" id="claimAsName">this account</strong>
+              <div style="display:flex;gap:.4rem;margin-top:.45rem;align-items:center">
+                <code style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:.45rem .6rem;font-size:.9rem;color:var(--green);font-weight:700">play.capesearch.net</code>
+                <button class="btn btn-o btn-sm" type="button" onclick="copyClaimText('play.capesearch.net', this)">Copy</button>
+              </div></div></div>
           <div style="display:flex;gap:.85rem;align-items:flex-start"><div style="background:var(--green);color:#0f1923;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px">2</div>
-            <div style="font-size:.875rem;padding-top:2px"><a id="claimSkinDownload" download="capesearch-verify.png" href="#" style="color:var(--green);font-weight:700">Download the verification skin</a></div></div>
-          <div style="display:flex;gap:.85rem;align-items:flex-start"><div style="background:var(--green);color:#0f1923;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px">3</div>
-            <div style="font-size:.875rem;padding-top:2px">Upload it to <strong style="color:var(--txt)">this Minecraft account</strong> at <a href="https://www.minecraft.net/en-us/msaprofile/mygames/editskin" target="_blank" rel="noopener noreferrer" style="color:var(--green)">minecraft.net &rarr; Profile &rarr; Skin</a> (or in the Minecraft Launcher&rsquo;s Skins tab)</div></div>
-          <div style="display:flex;gap:.85rem;align-items:flex-start"><div style="background:var(--green);color:#0f1923;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px">4</div>
-            <div style="font-size:.875rem;padding-top:2px">Come back and press <strong style="color:var(--txt)">Check my skin</strong>, then restore your skin</div></div>
+            <div style="font-size:.875rem;padding-top:2px;min-width:0;flex:1">Type this in chat:
+              <div style="display:flex;gap:.4rem;margin-top:.45rem;align-items:center">
+                <code id="claimCmd" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--bdr2);border-radius:6px;padding:.55rem .6rem;font-size:1.05rem;color:var(--txt);font-weight:800;letter-spacing:.06em">/claim ……</code>
+                <button class="btn btn-p btn-sm" type="button" id="claimCmdCopy" onclick="copyClaimText(document.getElementById('claimCmd').textContent, this)" disabled>Copy</button>
+              </div>
+              <div style="font-size:.76rem;color:var(--muted);margin-top:.35rem">Works once, only for you, and expires in <span id="claimCodeTimer" style="color:var(--txt);font-weight:600">10:00</span>.</div></div></div>
         </div>
-        <button class="btn btn-p" id="claimSkinCheck" onclick="checkClaimSkin()" disabled style="width:100%;justify-content:center;padding:.7rem 1rem">Check my skin</button>
-        <div id="claimSkinStatus" role="status" style="min-height:1.2rem;margin-top:.7rem;font-size:.82rem;color:var(--txt2);text-align:center;line-height:1.5"></div>
+        <div id="claimServerStatus" role="status" style="display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:1.4rem;font-size:.82rem;color:var(--txt2);text-align:center;line-height:1.5"></div>
+        <div id="claimNewCode" style="display:none;text-align:center;margin-top:.6rem"><button class="btn btn-o btn-sm" type="button" onclick="startServerCode()">Get a new code</button></div>
       </div>
-      <div id="claimSkinRestore" style="display:none">
-        <div id="claimRestoreHead" style="font-size:.95rem;font-weight:800;color:var(--green);text-align:center;margin-bottom:.35rem">Verified!</div>
-        <div style="font-size:.85rem;color:var(--txt2);text-align:center;margin-bottom:1rem;line-height:1.5">Your profile is claimed. <strong style="color:var(--txt)">Now put your own skin back:</strong></div>
-        <div style="background:var(--bg);border:1px solid var(--bdr);border-radius:var(--rad2);padding:1rem;display:flex;flex-direction:column;gap:.6rem;align-items:center;margin-bottom:1rem">
-          <a id="claimRestoreDownload" class="btn btn-o btn-sm" href="#" style="display:none;text-decoration:none">Download my original skin</a>
-          <div id="claimRestoreMsg" style="font-size:.78rem;color:var(--muted);text-align:center;line-height:1.5"></div>
-          <a class="btn btn-p btn-sm" href="https://www.minecraft.net/en-us/msaprofile/mygames/editskin" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open my skin settings &rarr;</a>
-        </div>
-        <button class="btn btn-o" onclick="finishClaim()" style="width:100%;justify-content:center">Done</button>
+      <div id="claimServerDone" style="display:none;text-align:center">
+        <div style="font-size:2.4rem;margin-bottom:.35rem">✅</div>
+        <div id="claimDoneHead" style="font-size:1rem;font-weight:800;color:var(--green);margin-bottom:.35rem">Verified!</div>
+        <div style="font-size:.85rem;color:var(--txt2);margin-bottom:1.1rem;line-height:1.5">Your profile is claimed. You can leave the server now.</div>
+        <button class="btn btn-p" type="button" onclick="finishClaim()" style="width:100%;justify-content:center">Done</button>
       </div>
     </div>
     <div id="claimAlts" style="text-align:center;margin:-.25rem 0 1.1rem;font-size:.78rem;display:flex;flex-direction:column;gap:.35rem"></div>
@@ -2761,34 +2758,35 @@ function openClaimModal(uuid, name) {
   document.getElementById('claimMsError').style.display = 'none';
   // Fresh state every time the modal opens (it may have been left on the success screen)
   document.getElementById('claimMsSection').style.display = 'none';
-  document.getElementById('claimSkinSection').style.display = 'none';
+  document.getElementById('claimServerSection').style.display = 'none';
   document.getElementById('claimAlts').innerHTML = '';
-  document.getElementById('claimSkinMain').style.display = '';
-  document.getElementById('claimSkinRestore').style.display = 'none';
+  document.getElementById('claimServerMain').style.display = '';
+  document.getElementById('claimServerDone').style.display = 'none';
   document.getElementById('claimMsBtn').disabled = false;
   document.getElementById('claimMsBtnLabel').textContent = 'Verify with Microsoft';
   stopClaimTimers();
-  // Microsoft sign-in is only offered if it has been configured on the server; otherwise it is the skin check.
+  // Microsoft sign-in is only offered if it has been configured on the server; otherwise it is the in-game code.
   fetch('/api/claim?action=ms-config')
     .then(function(r){return r.ok?r.json():{enabled:false};})
     .catch(function(){return {enabled:false};})
     .then(function(cfg){
       window._claimCtx.msEnabled = !!(cfg && cfg.enabled);
-      if (window._claimCtx.msEnabled) showMsClaim(); else showSkinClaim();
+      if (window._claimCtx.msEnabled) showMsClaim(); else showServerClaim();
     });
 }
 
-var _claimSkinTimer = null;
+var _claimCodeTimer = null, _claimPoll = null;
 function stopClaimTimers() {
-  if (_claimSkinTimer) { clearInterval(_claimSkinTimer); _claimSkinTimer = null; }
+  if (_claimCodeTimer) { clearInterval(_claimCodeTimer); _claimCodeTimer = null; }
+  if (_claimPoll) { clearInterval(_claimPoll); _claimPoll = null; }
 }
 
 // "or verify another way" links, always listing the methods other than the current one
 function renderClaimAlts(current) {
   var ctx = window._claimCtx || {};
   var defs = [
-    {id:'ms',     label:'Verify with Microsoft instead',            fn:showMsClaim,     show: !!ctx.msEnabled},
-    {id:'skin',   label:'Verify by changing your skin instead',     fn:showSkinClaim,   show: true}
+    {id:'ms',     label:'Verify with Microsoft instead',                 fn:showMsClaim,     show: !!ctx.msEnabled},
+    {id:'server', label:'Verify on our Minecraft server instead',        fn:showServerClaim, show: !!ctx.msEnabled}
   ];
   var box = document.getElementById('claimAlts');
   box.innerHTML = '';
@@ -2803,102 +2801,19 @@ function renderClaimAlts(current) {
 function setClaimView(view) {
   stopClaimTimers();
   document.getElementById('claimMsSection').style.display     = view === 'ms'     ? '' : 'none';
-  document.getElementById('claimSkinSection').style.display   = view === 'skin'   ? '' : 'none';
+  document.getElementById('claimServerSection').style.display = view === 'server' ? '' : 'none';
   document.getElementById('claimModalSub').textContent = 'Verify you own this Minecraft account';
   renderClaimAlts(view);
 }
 
 function showMsClaim() { setClaimView('ms'); }
 
-function showSkinClaim() {
+function showServerClaim() {
   var ctx = window._claimCtx;
   if (!ctx) return;
-  setClaimView('skin');
-  loadOriginalSkin();
-  startSkinChallenge();
-}
-
-// ── Save / restore the player's real skin ──────────────────────────────────────
-// Fetched BEFORE the verification skin is uploaded. A copy is kept in sessionStorage for 30 minutes
-// so reopening this window (or reloading) after the upload still offers the true original, not the
-// temporary verification skin.
-function paintOriginalSkin(link, info, saved) {
-  var name = (window._claimCtx && window._claimCtx.name) || 'minecraft';
-  if (!saved) {
-    link.style.display = 'none';
-    info.textContent = 'We couldn’t look up your current skin, so save it yourself first (in your skin settings on minecraft.net) before changing anything.';
-    return;
-  }
-  if (saved.none) {
-    link.style.display = 'none';
-    info.textContent = 'You’re using a default skin, so there’s nothing to save. To go back afterwards, just reset your skin to the default.';
-    return;
-  }
-  info.textContent = 'Model: ' + (saved.slim ? 'Slim (Alex, thin arms)' : 'Classic (Steve, wide arms)') + ' — choose the same one when you upload it again.';
-  link.href = saved.dataUrl || saved.url;
-  if (saved.dataUrl) {
-    link.download = name + '-original-skin.png';
-    link.removeAttribute('target');
-    link.textContent = link.id === 'claimRestoreDownload' ? 'Download my original skin' : 'Download my current skin';
-  } else {
-    link.removeAttribute('download');
-    link.target = '_blank'; link.rel = 'noopener noreferrer';
-    link.textContent = 'Open my skin (right-click → Save image as…)';
-  }
-  link.style.display = '';
-}
-
-async function loadOriginalSkin() {
-  var ctx = window._claimCtx;
-  if (!ctx) return;
-  var uuid = String(ctx.uuid).replace(/-/g, '');
-  var link = document.getElementById('claimOrigLink');
-  var info = document.getElementById('claimOrigInfo');
-  link.style.display = 'none';
-  info.textContent = 'Looking up your current skin…';
-  var key = 'cs_origskin_' + uuid, saved = null;
-  try {
-    var cached = JSON.parse(sessionStorage.getItem(key) || 'null');
-    if (cached && cached.ts && Date.now() - cached.ts < 30 * 60 * 1000) saved = cached.saved;
-  } catch (e) {}
-  if (!saved) {
-    try {
-      var r = await fetch('/api/player-textures?uuid=' + encodeURIComponent(uuid));
-      var d = r.ok ? await r.json() : null;
-      if (!d) throw new Error('lookup failed');
-      if (!d.skin) {
-        saved = {none: true};
-      } else {
-        saved = {url: d.skin, slim: !!d.slim};
-        try {
-          var blob = await (await fetch(d.skin)).blob();
-          saved.dataUrl = await new Promise(function(res, rej) {
-            var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = rej; fr.readAsDataURL(blob);
-          });
-        } catch (e) { /* download blocked: fall back to a plain link to the texture */ }
-      }
-      try { sessionStorage.setItem(key, JSON.stringify({ts: Date.now(), saved: saved})); } catch (e) {}
-    } catch (e) {
-      window._claimOrig = null;
-      paintOriginalSkin(link, info, null);
-      return;
-    }
-  }
-  window._claimOrig = saved;
-  paintOriginalSkin(link, info, saved);
-}
-
-// Success screen: reminds the user to put their skin back and makes that quick
-function showClaimRestore(name) {
-  stopClaimTimers();
-  document.getElementById('claimSkinMain').style.display = 'none';
-  document.getElementById('claimSkinRestore').style.display = '';
-  document.getElementById('claimRestoreHead').textContent = '✅ Verified! ' + name + ' is now linked to your account.';
-  document.getElementById('claimModalSub').textContent = 'Last step: restore your skin';
-  var link = document.getElementById('claimRestoreDownload');
-  var msg = document.getElementById('claimRestoreMsg');
-  paintOriginalSkin(link, msg, window._claimOrig || null);
-  if (window._claimOrig && window._claimOrig.dataUrl) msg.textContent = 'Upload this file in your skin settings. ' + msg.textContent;
+  setClaimView('server');
+  document.getElementById('claimAsName').textContent = ctx.name || 'this account';
+  startServerCode();
 }
 
 function finishClaim() {
@@ -2907,10 +2822,18 @@ function finishClaim() {
   if (ctx) { window._profileOwnerClerkId = ctx.clerkUserId; _renderActsWithClaim(ctx.uuid, ctx.name, true, ctx.clerkUserId); }
 }
 
-function setSkinStatus(msg, kind) {
-  var el = document.getElementById('claimSkinStatus');
-  el.textContent = msg || '';
+function setServerStatus(msg, kind) {
+  var el = document.getElementById('claimServerStatus');
+  el.innerHTML = '';
+  if (kind === 'wait') { var sp = document.createElement('span'); sp.className = 'claim-spin'; el.appendChild(sp); }
+  var t = document.createElement('span'); t.textContent = msg || ''; el.appendChild(t);
   el.style.color = kind === 'ok' ? 'var(--green)' : kind === 'err' ? '#f87171' : 'var(--txt2)';
+}
+
+function copyClaimText(text, btn) {
+  var done = function(){ var o = btn.textContent; btn.textContent = '✓ Copied'; setTimeout(function(){ btn.textContent = o; }, 1500); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function(){});
+  else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
 }
 
 async function claimApi(action) {
@@ -2927,68 +2850,63 @@ async function claimApi(action) {
   return d;
 }
 
-async function startSkinChallenge() {
-  var checkBtn = document.getElementById('claimSkinCheck');
-  checkBtn.disabled = true;
-  setSkinStatus('Preparing your verification skin…');
+async function startServerCode() {
+  var ctx = window._claimCtx;
+  if (!ctx) return;
+  stopClaimTimers();
+  var cmd = document.getElementById('claimCmd'), copyBtn = document.getElementById('claimCmdCopy');
+  document.getElementById('claimNewCode').style.display = 'none';
+  cmd.textContent = '/claim ……'; cmd.style.opacity = '.5'; copyBtn.disabled = true;
+  setServerStatus('Getting your code…', 'wait');
   try {
-    var d = await claimApi('skin-start');
-    document.getElementById('claimSkinPreview').src = d.image;
-    document.getElementById('claimSkinDownload').href = d.image;
-    checkBtn.disabled = false;
-    setSkinStatus('');
-    var secsLeft = d.expiresIn || 900;
-    if (_claimSkinTimer) clearInterval(_claimSkinTimer);
-    var timerEl = document.getElementById('claimSkinTimer');
-    var paint = function(){ timerEl.textContent = Math.floor(secsLeft/60)+':'+(secsLeft%60<10?'0':'')+(secsLeft%60); };
+    var d = await claimApi('code-start');
+    if (d.name) { ctx.name = d.name; document.getElementById('claimAsName').textContent = d.name; }
+    cmd.textContent = '/claim ' + d.code; cmd.style.opacity = '1'; copyBtn.disabled = false;
+    setServerStatus('Waiting for you to type the command in-game…', 'wait');
+
+    var secsLeft = d.expiresIn || 600;
+    var timerEl = document.getElementById('claimCodeTimer');
+    var paint = function(){ timerEl.textContent = Math.floor(secsLeft/60) + ':' + (secsLeft%60 < 10 ? '0' : '') + (secsLeft%60); };
     paint();
-    _claimSkinTimer = setInterval(function(){
+    _claimCodeTimer = setInterval(function(){
       secsLeft--;
       if (secsLeft <= 0) {
-        clearInterval(_claimSkinTimer); _claimSkinTimer = null;
+        stopClaimTimers();
         timerEl.textContent = 'expired';
-        checkBtn.disabled = true;
-        setSkinStatus('This verification skin expired. Reopen this window to get a new one.', 'err');
+        cmd.style.opacity = '.5'; copyBtn.disabled = true;
+        setServerStatus('This code expired.', 'err');
+        document.getElementById('claimNewCode').style.display = '';
         return;
       }
       paint();
     }, 1000);
+
+    // Watch for the claim to land (the plugin writes it the moment the command is typed)
+    _claimPoll = setInterval(checkServerClaimDone, 3000);
   } catch (e) {
-    setSkinStatus(e.message || 'Could not prepare your verification skin.', 'err');
+    setServerStatus(e.message || 'Could not get a code.', 'err');
+    document.getElementById('claimNewCode').style.display = '';
   }
 }
 
-async function checkClaimSkin() {
+async function checkServerClaimDone() {
   var ctx = window._claimCtx;
   if (!ctx) return;
-  var checkBtn = document.getElementById('claimSkinCheck');
-  checkBtn.disabled = true;
-  setSkinStatus('Checking your skin with Mojang…');
   try {
-    var d = await claimApi('skin-verify');
-    switch (d.status) {
-      case 'ok':
-        showClaimRestore(d.name || ctx.name);
-        window._profileOwnerClerkId = ctx.clerkUserId;
-        _renderActsWithClaim(ctx.uuid, ctx.name, true, ctx.clerkUserId);
-        return;
-      case 'no_match':
-        setSkinStatus('We can’t see the verification skin on this account yet. Make sure you uploaded it to the right account — it can take up to a minute to show up, then check again.', 'err'); break;
-      case 'busy':
-        setSkinStatus('Mojang is rate-limiting checks right now. Wait about a minute and try again.', 'err'); break;
-      case 'expired':
-        setSkinStatus('That verification expired — preparing a new skin…', 'err'); startSkinChallenge(); return;
-      case 'no_player':
-        setSkinStatus('Mojang could not find this account.', 'err'); break;
-      default:
-        setSkinStatus('Mojang did not respond. Please try again in a moment.', 'err');
+    var r = await fetch('/api/check-claim?uuid=' + encodeURIComponent(String(ctx.uuid).replace(/-/g,'')) + '&t=' + Date.now());
+    var d = r.ok ? await r.json() : null;
+    if (d && d.claimed && d.isOwner) {
+      stopClaimTimers();
+      document.getElementById('claimServerMain').style.display = 'none';
+      document.getElementById('claimServerDone').style.display = '';
+      document.getElementById('claimDoneHead').textContent = 'Verified! ' + (d.minecraftName || ctx.name) + ' is now linked to your account.';
+      document.getElementById('claimModalSub').textContent = 'All done';
+      window._profileOwnerClerkId = ctx.clerkUserId;
+      _renderActsWithClaim(ctx.uuid, ctx.name, true, ctx.clerkUserId);
     }
-  } catch (e) {
-    setSkinStatus(e.message || 'Could not check your skin.', 'err');
-  }
-  // keep the button usable for a retry unless the challenge expired
-  if (_claimSkinTimer) checkBtn.disabled = false;
+  } catch (e) { /* keep waiting */ }
 }
+
 async function startMicrosoftClaim() {
   var ctx = window._claimCtx;
   if (!ctx) return;

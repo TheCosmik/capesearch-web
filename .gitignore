@@ -13,3 +13,6 @@ desktop.ini
 
 # Old in-game claim plugin: source + build output, kept locally only (contained a shared secret)
 minecraft-plugin/
+
+# local-only secrets (never commit)
+.secrets/

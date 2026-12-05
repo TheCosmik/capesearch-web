@@ -21,7 +21,7 @@
     var a = u.searchParams.get('action') || '';
     if (p === '/api/follow' || p === '/api/get-user-minecraft' || p === '/api/check-claim' || p === '/api/saved-accounts') return true;
     if (p === '/api/player-textures' && AUTH_ACTIONS.test(a)) return true;
-    if (p === '/api/claim' && /^(skin|ms)-/.test(a)) return true;
+    if (p === '/api/claim' && /^(code|ms)-/.test(a)) return true;
     return false;
   }
 

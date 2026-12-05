@@ -1,5 +1,5 @@
 // Merged claim handler. Vercel rewrites /api/check-claim here.
-// Profiles are claimed by verifying the account's skin (see lib/skin-claim.js).
+// Profiles are claimed in-game on play.capesearch.net with a one-time code (see lib/server-claim.js).
 //
 // GET  /api/check-claim?uuid=   → check if a UUID has been claimed
 //
@@ -7,15 +7,15 @@
 // GET  /api/claim?action=ms-config    → { enabled }  (are MS_CLIENT_ID/SECRET set?)
 // POST /api/claim?action=ms-start     → { url }      (Clerk-authenticated)
 //
-// Skin-challenge verification (see lib/skin-claim.js), no server/plugin/Microsoft app needed:
-// POST /api/claim?action=skin-start   → { image, expiresIn }  (Clerk-authenticated)
-// POST /api/claim?action=skin-verify  → { status }            (Clerk-authenticated)
+// Minecraft server verification (see lib/server-claim.js):
+// POST /api/claim?action=code-start   → { code, expiresIn, server }  (Clerk-authenticated)
+// POST /api/verify-claim              → { ok, chat }  (CapeSearchClaim plugin; rewritten to action=verify-plugin)
 // GET  /api/ms-callback               → OAuth redirect target (rewritten to action=ms-callback)
 // Everything lives in this file's route because Vercel's free plan allows 12 functions.
 
 const { authUser } = require('../lib/auth');
 const msClaim = require('../lib/microsoft-claim');
-const skinClaim = require('../lib/skin-claim');
+const serverClaim = require('../lib/server-claim');
 
 async function kvPipeline(commands) {
   const url   = process.env.UPSTASH_REDIS_REST_URL   || process.env.KV_REST_API_URL;
@@ -49,8 +49,8 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ enabled: msClaim.isConfigured() });
   }
   if (msAction === 'ms-start')    return msClaim.start(req, res, { kv: kvPipeline });
-  if (msAction === 'skin-start')  return skinClaim.start(req, res, { kv: kvPipeline });
-  if (msAction === 'skin-verify') return skinClaim.verify(req, res, { kv: kvPipeline });
+  if (msAction === 'code-start')    return serverClaim.start(req, res, { kv: kvPipeline });
+  if (msAction === 'verify-plugin') return serverClaim.verifyFromPlugin(req, res, { kv: kvPipeline });
   if (msAction === 'ms-callback') return msClaim.callback(req, res, { kv: kvPipeline });
 
   // ── GET /api/claim?action=rank&uuid=&secret= ──────────────────────────────

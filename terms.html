@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<script src="/auth-fetch.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<title>Terms of Service – CapeSearch</title>
+<meta name="description" content="The terms for using CapeSearch, the Minecraft cape and player lookup."/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="CapeSearch"/>
+<meta property="og:title" content="Terms of Service – CapeSearch"/>
+<meta property="og:description" content="The terms for using CapeSearch, the Minecraft cape and player lookup."/>
+<meta property="og:url" content="https://capesearch.net/terms"/>
+<link rel="canonical" href="https://capesearch.net/terms"/>
+<meta property="og:image" content="https://capesearch.net/og-image.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="CapeSearch: Minecraft cape and skin lookup"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Servers – CapeSearch"/>
+<meta name="twitter:description" content="Discover Minecraft servers on CapeSearch. Find communities to play on and track players across them."/>
+<meta name="twitter:image" content="https://capesearch.net/og-image.png"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1923;--bg2:#131f2e;--card:#182030;--card2:#1e2b3f;
+  --green:#4ade80;--green2:#22c55e;--gdim:rgba(74,222,128,.13);
+  --txt:#f1f5f9;--txt2:#94a3b8;--muted:#64748b;
+  --bdr:#243347;--bdr2:#2d3f5e;--rad:8px;--rad2:12px;
+  --red:#f87171;--yellow:#fbbf24;--blue:#60a5fa;
+  --discord:#5865f2;
+}
+html{font-size:16px}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+
+/* NAV */
+.nav{background:var(--bg2);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:99;padding:0 1rem}
+.nav-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1rem;height:54px}
+.logo{display:flex;align-items:center;gap:.5rem;font-size:1.15rem;font-weight:800;color:var(--txt);text-decoration:none;flex-shrink:0}
+.logo-icon{width:30px;height:30px;background:var(--green);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo span{color:var(--green)}
+.nav-s{flex:1;max-width:400px;position:relative}
+.nav-s input{width:100%;background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad);color:var(--txt);padding:.4rem .75rem .4rem 2.2rem;font-size:.875rem;outline:none;transition:border-color .2s}
+.nav-s input:focus{border-color:var(--green)}
+.nav-s input::placeholder{color:var(--muted)}
+.nav-s .si{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+.nav-links{display:flex;gap:.15rem;margin-left:auto}
+.nav-links a{color:var(--txt2);font-size:.875rem;font-weight:500;padding:.35rem .7rem;border-radius:var(--rad);transition:all .2s}
+.nav-links a:hover,.nav-links a.on{color:var(--txt);background:var(--card);text-decoration:none}
+.sdrop{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad);box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:200;display:none}
+.sdrop.show{display:block}
+.sri{display:flex;align-items:center;gap:.65rem;padding:.55rem .8rem;cursor:pointer;transition:background .15s}
+.sri:hover{background:var(--card2)}
+.sri img{width:30px;height:30px;image-rendering:pixelated;border-radius:4px;background:var(--bg2)}
+.sri .sn{font-size:.85rem;font-weight:600}
+.sri .ss{font-size:.73rem;color:var(--muted)}
+
+/* PAGE HEADER */
+.phdr{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:1.75rem 1rem}
+.phdr-in{max-width:1200px;margin:0 auto}
+.phdr h1{font-size:1.65rem;font-weight:800;margin-bottom:.2rem}
+.phdr p{color:var(--txt2);font-size:.875rem}
+
+/* MAIN */
+.wrap{max-width:1200px;margin:0 auto;padding:0 1rem;flex:1}
+
+footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.75rem 1rem;margin-top:2.5rem}
+.foot-in{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between}
+.foot-brand .fl{font-size:1rem;font-weight:800;color:var(--txt);margin-bottom:.3rem}
+.foot-brand .fl span{color:var(--green)}
+.foot-brand p{font-size:.76rem;color:var(--muted);max-width:200px}
+.foot-col h4{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.55rem}
+.foot-col ul{list-style:none;display:flex;flex-direction:column;gap:.3rem}
+.foot-col ul a{font-size:.82rem;color:var(--txt2)}
+.foot-col ul a:hover{color:var(--green)}
+.foot-bot{max-width:1200px;margin:1rem auto 0;padding-top:.8rem;border-top:1px solid var(--bdr);font-size:.7rem;color:var(--muted);text-align:center}
+.nav-burger{display:none;background:none;border:none;color:var(--txt);font-size:1.4rem;cursor:pointer;padding:.25rem .45rem;line-height:1;flex-shrink:0}
+.nav-mob{display:none;border-top:1px solid var(--bdr);flex-direction:column;gap:.1rem;padding:.5rem 0 .8rem}
+.nav-mob.open{display:flex}
+.nav-mob a{color:var(--txt2);font-size:.9rem;font-weight:500;padding:.5rem .75rem;border-radius:var(--rad);transition:all .2s;text-decoration:none;display:block}
+.nav-mob a:hover,.nav-mob a.on{color:var(--txt);background:var(--card);text-decoration:none}
+@media(max-width:768px){.nav-links{display:none}.nav-burger{display:block}}
+
+/* SHARED FOOTER (same on every public page) */
+footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;margin-top:2.5rem}
+.foot-in{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between}
+.foot-brand .fl{font-size:1.05rem;font-weight:800;color:var(--txt);margin-bottom:.4rem}
+.foot-brand .fl span{color:var(--green)}
+.foot-brand p{font-size:.78rem;color:var(--muted);max-width:220px}
+.foot-col h4{font-size:.73rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.65rem}
+.foot-col ul{list-style:none;display:flex;flex-direction:column;gap:.35rem;margin:0;padding:0}
+.foot-col ul a{font-size:.83rem;color:var(--txt2);text-decoration:none}
+.foot-col ul a:hover{color:var(--green)}
+.foot-bot{max-width:1200px;margin:1.25rem auto 0;padding-top:.9rem;border-top:1px solid var(--bdr);font-size:.72rem;color:var(--muted);text-align:center}
+
+/* SHARED PAGE HEADER (matches the home page hero) */
+.phdr{background:radial-gradient(ellipse at 50% -30%,rgba(74,222,128,.16),transparent 60%),linear-gradient(135deg,var(--bg2),var(--bg));border-bottom:1px solid var(--bdr);padding:2.75rem 1rem 2.25rem;text-align:center}
+.phdr h1{font-size:2.3rem;font-weight:800;line-height:1.2;margin-bottom:.45rem}
+.phdr h1 span{color:var(--green)}
+.phdr p{color:var(--txt2);font-size:1rem;margin:0 auto;max-width:620px}
+@media(max-width:768px){.phdr{padding:2rem 1rem 1.75rem}.phdr h1{font-size:1.75rem}}
+
+/* LEGAL PAGES */
+.legal{max-width:820px;margin:0 auto;padding:2.5rem 1rem 3rem;color:var(--txt2);font-size:.95rem;line-height:1.75}
+.legal h2{color:var(--txt);font-size:1.15rem;font-weight:800;margin:2rem 0 .6rem}
+.legal h2:first-of-type{margin-top:0}
+.legal p{margin:0 0 .9rem}
+.legal ul{margin:0 0 1rem 1.25rem}
+.legal li{margin:.3rem 0}
+.legal strong{color:var(--txt)}
+.legal a{color:var(--green)}
+.legal .upd{font-size:.82rem;color:var(--muted);margin-bottom:1.75rem}
+</style>
+<script async crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_c3RlYWR5LWZpbGx5LTY4LmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://steady-filly-68.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
+  type="text/javascript"></script>
+<script src="/holiday.js" defer></script>
+<link rel="stylesheet" href="/mobile.css"/>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="index.html" class="logo"><img class="logo-img" src="/logo.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 1px rgba(255,255,255,.55))"><b>Cape<span>Search</span></b></a>
+    <div class="nav-s">
+      <span class="si">🔍</span>
+      <input id="navQ" type="text" placeholder="Search player…" data-i18n-ph="nav.search" autocomplete="off"/>
+      <div class="sdrop" id="navDrop"></div>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="capes.html" data-i18n="nav.capes">Capes</a>
+      <a href="servers.html" data-i18n="nav.servers">Servers</a>
+      <a href="compare.html">Compare</a>
+      <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a>
+      <a href="index.html#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="https://capesearch.tebex.io" target="_blank" rel="noopener" data-i18n="nav.store">Store</a>
+    </div>
+    <button class="nav-burger" id="navBurger" aria-label="Toggle menu">☰</button>
+    <div style="display:flex;align-items:center;margin-left:.5rem;flex-shrink:0">
+      <button id="clerkSignIn" style="display:none;background:var(--green);color:#0f1923;border:none;border-radius:var(--rad);padding:.35rem .9rem;font-size:.875rem;font-weight:700;cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'" data-i18n="nav.login">Log in</button>
+      <div id="clerkUser" style="display:none;align-items:center"></div>
+    </div>
+  </div>
+  <div class="nav-mob" id="navMob">
+    <a href="index.html" data-i18n="nav.home">Home</a>
+    <a href="capes.html" data-i18n="nav.capes">Capes</a>
+    <a href="servers.html" data-i18n="nav.servers">Servers</a>
+    <a href="compare.html">Compare</a>
+    <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a>
+    <a href="index.html#faq" data-i18n="nav.faq">FAQ</a>
+    <a href="https://capesearch.tebex.io" target="_blank" rel="noopener" data-i18n="nav.store">Store</a>
+  </div>
+</nav>
+<script>
+(function(){
+  var btn=document.getElementById('navBurger'),mob=document.getElementById('navMob');
+  if(!btn||!mob)return;
+  btn.addEventListener('click',function(e){e.stopPropagation();var o=mob.classList.toggle('open');btn.textContent=o?'✕':'☰';});
+  document.addEventListener('click',function(e){if(!e.target.closest('.nav')){mob.classList.remove('open');btn.textContent='☰';}});
+  mob.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){mob.classList.remove('open');btn.textContent='☰';});});
+})();
+</script>
+
+<div class="phdr">
+  <div class="phdr-in">
+    <h1>Terms of <span>Service</span></h1>
+    <p>The rules for using CapeSearch.</p>
+  </div>
+</div>
+
+<main class="legal">
+
+  <div class="upd">Last updated: December 5, 2026</div>
+
+  <h2>Using CapeSearch</h2>
+  <p>By using capesearch.net you agree to these terms. CapeSearch is a free tool for looking up Minecraft Java Edition players and their capes. It is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang.</p>
+
+  <h2>Your account</h2>
+  <ul>
+    <li>Keep your sign-in details secure. You are responsible for activity on your account.</li>
+    <li>Only claim Minecraft profiles you own. Claims are verified in-game, and claims obtained by abuse may be removed.</li>
+  </ul>
+
+  <h2>Acceptable use</h2>
+  <ul>
+    <li>No harassment, hate speech, spam, or illegal content in comments or profile content.</li>
+    <li>Do not try to break, overload, scrape at scale, or gain unauthorised access to the site or its services.</li>
+    <li>Do not impersonate other players or CapeSearch staff.</li>
+  </ul>
+  <p>We may remove content, remove claims, or suspend accounts that break these rules.</p>
+
+  <h2>Data and accuracy</h2>
+  <p>Player data comes from public sources and may be incomplete or out of date. Cape owner counts are estimates. CapeSearch is provided "as is", without warranties of any kind.</p>
+
+  <h2>Purchases</h2>
+  <p>Store purchases are handled by Tebex and are subject to its terms. Cosmetic items have no real-world value.</p>
+
+  <h2>Our Minecraft server</h2>
+  <p>play.capesearch.net is provided for claiming profiles and hanging out. Its rules apply while you are on it, and staff may remove players who break them.</p>
+
+  <h2>Changes and contact</h2>
+  <p>We may update these terms; the date above shows the latest version. See our <a href="privacy">Privacy Policy</a> for how we handle data. Questions: our <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener">Discord server</a>.</p>
+
+</main>
+
+<footer>
+  <div class="foot-in">
+    <div class="foot-brand"><div class="fl">Cape<span>Search</span></div><p>Not affiliated with Mojang or Microsoft.</p></div>
+    <div class="foot-col"><h4 data-i18n="footer.quick_links">Quick Links</h4><ul><li><a href="index.html" data-i18n="nav.home">Home</a></li><li><a href="capes.html" data-i18n="nav.capes">Capes</a></li><li><a href="compare.html">Compare</a></li><li><a href="servers.html" data-i18n="nav.servers">Servers</a></li><li><a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a></li></ul></div>
+    <div class="foot-col"><h4>Legal</h4><ul><li><a href="privacy">Privacy Policy</a></li><li><a href="terms">Terms of Service</a></li></ul></div>
+  </div>
+  <div class="foot-bot" data-i18n="footer.copyright">Copyright &copy; 2026 CapeSearch. All rights reserved.</div>
+</footer>
+
+<script>
+var FB='/head/Steve/32';
+function avN(name){return'/head/'+encodeURIComponent(name)+'/32'}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────────
+(function(){
+  var inp=document.getElementById('navQ');
+  var drop=document.getElementById('navDrop');
+  var _st=null;
+
+  function dropItem(name,sub){
+    return '<div class="sri" onclick="location.href=\'profile.html?name='+encodeURIComponent(name)+'\'">'+
+      '<img src="'+avN(name)+'" onerror="this.src=\''+FB+'\'" alt="'+name+'"/>'+
+      '<div><div class="sn">'+name+'</div><div class="ss">'+sub+'</div></div></div>';
+  }
+
+  inp.addEventListener('input',function(){
+    clearTimeout(_st);
+    var q=inp.value.trim();
+    if(q.length<2){drop.classList.remove('show');return}
+
+    drop.innerHTML='<div style="padding:.4rem .85rem;font-size:.74rem;color:var(--muted)">🔍 Searching…</div>';
+    drop.classList.add('show');
+
+    _st=setTimeout(function(){
+      fetch('/api/player-textures?name='+encodeURIComponent(q))
+        .then(function(r){return r.ok?r.json():null})
+        .then(function(d){
+          if(d&&d.name){
+            drop.innerHTML=dropItem(d.name,'Found on Minecraft ✓');
+          } else {
+            drop.innerHTML='<div style="padding:.75rem 1rem;font-size:.82rem;color:var(--muted)">No player found for "'+q+'"</div>';
+          }
+          drop.classList.add('show');
+        })
+        .catch(function(){
+          drop.innerHTML='<div style="padding:.75rem 1rem;font-size:.82rem;color:var(--muted)">Search unavailable</div>';
+        });
+    },400);
+  });
+
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&inp.value.trim()){
+      drop.classList.remove('show');
+      location.href='profile.html?name='+encodeURIComponent(inp.value.trim());
+    }
+  });
+  document.addEventListener('click',function(e){
+    if(!inp.contains(e.target)&&!drop.contains(e.target))drop.classList.remove('show');
+  });
+})();
+</script>
+<script src="lang.js"></script>
+<script src="clerk-auth.js"></script>
+</body>
+</html>

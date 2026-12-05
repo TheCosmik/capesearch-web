@@ -124,6 +124,17 @@ a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
 .highlights{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad2);padding:1rem 1.25rem;margin-bottom:1.5rem;display:none}
 .hl-title{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:.75rem}
 .hl-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.hl-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.75rem}
+.hl-head .hl-title{margin-bottom:0}
+.share-btn{display:inline-flex;align-items:center;gap:.35rem;background:var(--green);color:#0a1a0a;border:none;border-radius:var(--rad);padding:.38rem .85rem;font-size:.8rem;font-weight:700;cursor:pointer;transition:background .15s;flex-shrink:0}
+.share-btn:hover{background:var(--green2)}
+.share-box{display:none;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--rad);padding:.6rem;margin-bottom:.85rem}
+.share-box.show{display:flex}
+.share-box input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--bdr);border-radius:6px;color:var(--txt);font-size:.82rem;padding:.45rem .6rem;outline:none;font-family:monospace}
+.share-box input:focus{border-color:var(--green)}
+.share-box button{background:var(--card2);border:1px solid var(--bdr2);color:var(--txt);border-radius:6px;padding:.42rem .8rem;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s}
+.share-box button:hover{border-color:var(--green);color:var(--green)}
+.share-box button.done{border-color:var(--green);color:var(--green)}
 .hl-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .65rem;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--bg2);border:1px solid var(--bdr)}
 
 .nav-burger{display:none;background:none;border:none;color:var(--txt);font-size:1.4rem;cursor:pointer;padding:.25rem .45rem;line-height:1;flex-shrink:0}
@@ -207,7 +218,15 @@ a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
 
   <!-- Highlights bar (shown when both players loaded) -->
   <div class="highlights" id="highlights">
-    <div class="hl-title">⚡ Highlights</div>
+    <div class="hl-head">
+      <div class="hl-title">⚡ Highlights</div>
+      <button class="share-btn" id="shareBtn" onclick="toggleShare()">🔗 Share comparison</button>
+    </div>
+    <div class="share-box" id="shareBox">
+      <input id="shareUrl" type="text" readonly onclick="this.select()" aria-label="Comparison link"/>
+      <button id="shareCopy" onclick="copyShare()">Copy link</button>
+      <button id="shareNative" onclick="nativeShare()" style="display:none">Share…</button>
+    </div>
     <div class="hl-row" id="hlRow"></div>
   </div>
 
@@ -609,7 +628,11 @@ function tryHighlights() {
   var row = document.getElementById('hlRow');
   var a   = _players.A;
   var b   = _players.B;
-  if (!a || !b) { hl.style.display = 'none'; return; }
+  if (!a || !b) { hl.style.display = 'none'; document.getElementById('shareBox').classList.remove('show'); return; }
+
+  // Share link uses the players' real (correctly-cased) names
+  document.getElementById('shareUrl').value = shareLink(a, b);
+  resetCopyBtn();
 
   var chips = [];
 
@@ -651,6 +674,52 @@ function tryHighlights() {
 
   row.innerHTML = chips.join('');
   hl.style.display = 'block';
+}
+
+// ── Share link ────────────────────────────────────────────────────────────────
+function shareLink(a, b) {
+  var p = new URLSearchParams();
+  p.set('a', a.name);
+  p.set('b', b.name);
+  return location.origin + '/compare?' + p.toString();
+}
+function resetCopyBtn() {
+  var c = document.getElementById('shareCopy');
+  c.textContent = 'Copy link';
+  c.classList.remove('done');
+}
+function toggleShare() {
+  var box = document.getElementById('shareBox');
+  var open = box.classList.toggle('show');
+  if (open) {
+    var inp = document.getElementById('shareUrl');
+    inp.focus(); inp.select();
+  }
+  document.getElementById('shareNative').style.display = navigator.share ? '' : 'none';
+}
+function copyShare() {
+  var inp = document.getElementById('shareUrl');
+  var btn = document.getElementById('shareCopy');
+  var done = function() {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('done');
+    clearTimeout(copyShare._t);
+    copyShare._t = setTimeout(resetCopyBtn, 2000);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(inp.value).then(done, function() { inp.select(); document.execCommand('copy'); done(); });
+  } else {
+    inp.select(); document.execCommand('copy'); done();
+  }
+}
+function nativeShare() {
+  var a = _players.A, b = _players.B;
+  if (!navigator.share || !a || !b) return;
+  navigator.share({
+    title: a.name + ' vs ' + b.name + ' · CapeSearch',
+    text: 'Compare ' + a.name + ' and ' + b.name + ' on CapeSearch',
+    url: document.getElementById('shareUrl').value,
+  }).catch(function() {});
 }
 
 // Input events are wired via inline oninput/onkeydown/onclick attributes on the HTML elements.

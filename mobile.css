@@ -1,0 +1,76 @@
+/* CapeSearch — phone layout fixes, shared by every public page.
+   Linked at the end of <head> so it overrides each page's own <style> block. */
+
+/* Never let anything make the page scroll sideways (clip keeps the sticky nav working) */
+html, body { overflow-x: clip; }
+
+@media (max-width: 640px) {
+  /* ── Nav bar: logo · language · log in · menu, with search on its own full-width row ── */
+  .nav { padding: 0 .75rem; }
+  .nav-in { flex-wrap: wrap; height: auto; min-height: 54px; gap: .5rem; padding: .45rem 0; }
+  .nav .logo { font-size: 1.05rem; margin-right: auto; }
+  /* right-hand group, in this order: language · log in · ☰ */
+  #_langWrap { order: 3; }
+  .nav-in > div:has(#clerkSignIn) { order: 4; margin-left: 0 !important; }
+  .nav .logo-img { width: 34px !important; height: 34px !important; }
+  .nav-s { order: 10; flex: 1 1 100%; max-width: none; }
+  .nav-s input { padding-top: .55rem; padding-bottom: .55rem; font-size: 16px; } /* 16px stops iPhone zooming in */
+  body:has(.hero-s) .nav-s { display: none; }            /* home page already has the big search box */
+  .nav-burger { order: 5; margin-left: 0; padding: .35rem .45rem; font-size: 1.5rem; }
+  #clerkSignIn { padding: .45rem .85rem !important; }
+  #_langWrap { margin-left: 0 !important; }
+  #_langBtn { padding: 0 .5rem !important; height: 36px !important; gap: .25rem !important; }
+  #_lName { display: none; }                              /* flag only */
+  .nav-mob { flex-basis: 100%; order: 11; }
+  .nav-mob a { padding: .75rem .75rem; font-size: 1rem; }
+
+  /* ── General ── */
+  .wrap { padding-left: .85rem; padding-right: .85rem; }
+  input, select, textarea { font-size: 16px; }            /* no auto-zoom when tapping a field */
+  .tab { padding: .45rem .9rem; }                         /* easier to tap */
+  .sec-hd { flex-wrap: wrap; gap: .6rem; }
+
+  /* ── Home ── */
+  .hero { padding-left: .85rem; padding-right: .85rem; }
+  .hero p { font-size: .95rem; }
+  .hero-s input { font-size: 16px; padding: .9rem .6rem .9rem 2.6rem; }
+  .hero-s .hsi { left: .9rem; top: 1.45rem; }
+  .chip { padding: .32rem .75rem .32rem .35rem; }
+  .hstats { gap: 1.6rem; margin-top: 1.6rem; }
+  .newcape { padding: .85rem 1rem; gap: .85rem; }
+  .newcape img { height: 52px; }
+  .cgrid { gap: .6rem; }
+
+  /* ── Cape pop-up (Capes page + profile): stack and fit the screen ── */
+  .overlay { padding: .5rem; align-items: flex-start; }
+  .modal { max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem); margin-top: .25rem; }
+  .mhdr { padding: 1rem 1.1rem; }
+  .mclose { font-size: 1.6rem; padding: .25rem .4rem; }
+  .mbody { flex-direction: column; padding: 1rem; gap: 1rem; }
+  .mbody-left, .mbody-right { min-width: 0 !important; width: 100%; }
+  #capeCanvas { width: min(320px, 100%) !important; height: auto !important; aspect-ratio: 4 / 5; }
+
+  /* ── Profile ── */
+  .profile-sidebar { width: 100%; }
+  .viewer-wrap { max-width: 100%; }
+  #skinViewer3d { width: min(370px, calc(100vw - 60px)) !important; height: auto !important; aspect-ratio: 370 / 550; }
+  .social-icons { justify-content: center; }
+  .capes-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .cape-card { width: auto; min-width: 0; }
+
+  /* ── Compare ── */
+  .search-row { gap: .6rem; margin-bottom: 1.25rem; }
+
+  /* ── Footer: stack neatly ── */
+  .foot-in { gap: 1.25rem; }
+  .foot-col ul { flex-direction: row; flex-wrap: wrap; gap: .35rem 1rem; }
+
+  /* ── Holiday theme: lighter on small screens ── */
+  html .hol-lights li { margin: 0 17px; }
+  html .hol-toggle { right: 10px; bottom: 10px; padding: .4rem .7rem; font-size: .75rem; }
+}
+
+@media (max-width: 380px) {
+  .capes-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero h1 { font-size: 1.6rem; }
+}

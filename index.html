@@ -7,12 +7,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<title>CapeSearch – Minecraft Player Lookup</title>
-<meta name="description" content="Look up any Minecraft player's cape, skin, name history, and profile. The fastest Minecraft cape tracker."/>
+<title>Minecraft Cape Checker &amp; Player Lookup | CapeSearch</title>
+<meta name="description" content="Free Minecraft cape checker. Look up any player's cape, 3D skin, name history and cape history by username. Browse every cape and see who owns it."/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="CapeSearch"/>
-<meta property="og:title" content="CapeSearch – Minecraft Player Lookup"/>
-<meta property="og:description" content="Look up any Minecraft player's cape, skin, name history, and profile. The fastest Minecraft cape tracker."/>
+<meta property="og:title" content="Minecraft Cape Checker &amp; Player Lookup | CapeSearch"/>
+<meta property="og:description" content="Free Minecraft cape checker. Look up any player's cape, 3D skin, name history and cape history by username. Browse every cape and see who owns it."/>
 <meta property="og:url" content="https://capesearch.net/"/>
 <link rel="canonical" href="https://capesearch.net/"/>
 <meta property="og:image" content="https://capesearch.net/og-image.png"/>
@@ -20,8 +20,8 @@
 <meta property="og:image:height" content="630"/>
 <meta property="og:image:alt" content="CapeSearch: Minecraft cape and skin lookup"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="CapeSearch – Minecraft Player Lookup"/>
-<meta name="twitter:description" content="Look up any Minecraft player's cape, skin, name history, and profile. The fastest Minecraft cape tracker."/>
+<meta name="twitter:title" content="Minecraft Cape Checker &amp; Player Lookup | CapeSearch"/>
+<meta name="twitter:description" content="Free Minecraft cape checker. Look up any player's cape, 3D skin, name history and cape history by username. Browse every cape and see who owns it."/>
 <meta name="twitter:image" content="https://capesearch.net/og-image.png"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -209,22 +209,23 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
   type="text/javascript"></script>
 <script src="/holiday.js" defer></script>
 <link rel="stylesheet" href="/mobile.css"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://capesearch.net/#website","url":"https://capesearch.net/","name":"CapeSearch","description":"Free Minecraft cape checker and player lookup.","inLanguage":"en","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://capesearch.net/profile?name={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"Organization","@id":"https://capesearch.net/#org","name":"CapeSearch","url":"https://capesearch.net/","logo":"https://capesearch.net/favicon-192.png","sameAs":["https://discord.gg/g8AqWJaVEK"]},{"@type":"WebApplication","name":"CapeSearch Minecraft Cape Checker","url":"https://capesearch.net/","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I check what cape a Minecraft player has?","acceptedAnswer":{"@type":"Answer","text":"Type their username or UUID into the search box at the top of CapeSearch. You'll see the cape they are wearing right now, a 3D preview of their skin, their name history and the capes they have worn before."}},{"@type":"Question","name":"Does CapeSearch work for Bedrock Edition?","acceptedAnswer":{"@type":"Answer","text":"CapeSearch is built for Minecraft Java Edition accounts, which are looked up by Mojang/Microsoft username or UUID."}},{"@type":"Question","name":"Is CapeSearch free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Looking up players, browsing every cape and comparing profiles are free. The store sells optional profile cosmetics such as backgrounds and banners."}},{"@type":"Question","name":"What is CapeSearch?","acceptedAnswer":{"@type":"Answer","text":"CapeSearch is a comprehensive Minecraft player tracking platform. You can look up any player's current cape, skin, name history, and cape change history in real time. We index millions of players and track cape changes as they happen across Java and Bedrock editions."}},{"@type":"Question","name":"How often is player data updated?","acceptedAnswer":{"@type":"Answer","text":"Player profiles are updated automatically whenever a player is looked up, and our background polling system continuously checks popular players for cape and skin changes. Most active players have data that is no more than a few minutes old at any given time."}},{"@type":"Question","name":"How do I claim my profile?","acceptedAnswer":{"@type":"Answer","text":"To claim your Minecraft profile, log in or create a CapeSearch account using the button in the top right. Then search for your Minecraft username and click \"Claim Profile\". You will get a one-time code: join play.capesearch.net in Minecraft Java Edition and type /claim followed by the code in chat. Your profile is linked instantly."}},{"@type":"Question","name":"Why is my cape not showing up?","acceptedAnswer":{"@type":"Answer","text":"If your cape isn't showing on your profile, try searching for your username to trigger a fresh data fetch from Mojang's servers. Changes can sometimes take a few minutes to propagate. If the issue persists, it may be that your account's data is restricted or the cape was very recently equipped."}},{"@type":"Question","name":"How do I hide my previous usernames?","acceptedAnswer":{"@type":"Answer","text":"If you have claimed your profile, you can hide your past usernames from public view. Navigate to your profile page, then click the ⚙ settings icon next to your \"Your Profile\" badge. Toggle on Hide previous usernames and the change saves instantly. Visitors will still see the date each name was used — only the names themselves are replaced with a dash (—). You can turn this off at any time to show your full name history again."}}]}]}</script>
 </head>
 <body>
 
 <nav class="nav">
   <div class="nav-in">
-    <a href="index.html" class="logo"><img class="logo-img" src="/logo.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 1px rgba(255,255,255,.55))"><b>Cape<span>Search</span></b></a>
+    <a href="/" class="logo"><img class="logo-img" src="/logo.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 1px rgba(255,255,255,.55))"><b>Cape<span>Search</span></b></a>
     <div class="nav-s">
       <span class="si">🔍</span>
       <input id="navQ" type="text" placeholder="Search player..." data-i18n-ph="nav.search" autocomplete="off"/>
       <div class="sdrop" id="navDrop"></div>
     </div>
     <div class="nav-links">
-      <a href="index.html" class="on" data-i18n="nav.home">Home</a>
-      <a href="capes.html" data-i18n="nav.capes">Capes</a>
-      <a href="servers.html" data-i18n="nav.servers">Servers</a>
-      <a href="compare.html">Compare</a>
+      <a href="/" class="on" data-i18n="nav.home">Home</a>
+      <a href="/capes" data-i18n="nav.capes">Capes</a>
+      <a href="/servers" data-i18n="nav.servers">Servers</a>
+      <a href="/compare">Compare</a>
       <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a>
       <a href="#faq" data-i18n="nav.faq">FAQ</a>
       <a href="https://capesearch.tebex.io" target="_blank" rel="noopener" data-i18n="nav.store">Store</a>
@@ -236,10 +237,10 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
     </div>
   </div>
   <div class="nav-mob" id="navMob">
-    <a href="index.html" class="on" data-i18n="nav.home">Home</a>
-    <a href="capes.html" data-i18n="nav.capes">Capes</a>
-    <a href="servers.html" data-i18n="nav.servers">Servers</a>
-    <a href="compare.html">Compare</a>
+    <a href="/" class="on" data-i18n="nav.home">Home</a>
+    <a href="/capes" data-i18n="nav.capes">Capes</a>
+    <a href="/servers" data-i18n="nav.servers">Servers</a>
+    <a href="/compare">Compare</a>
     <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a>
     <a href="#faq" data-i18n="nav.faq">FAQ</a>
     <a href="https://capesearch.tebex.io" target="_blank" rel="noopener" data-i18n="nav.store">Store</a>
@@ -275,7 +276,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
 
 <div class="wrap" style="padding-top:2rem">
 
-  <a class="newcape" id="newcape" href="capes.html">
+  <a class="newcape" id="newcape" href="/capes">
     <img id="ncImg" src="" alt=""/>
     <div>
       <div class="t"><span class="pill-new">NEW</span><span id="ncName"></span></div>
@@ -300,7 +301,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
     <div>
       <div class="sec-hd">
         <div class="sec-title"><span class="ic">⚡</span> <span data-i18n="index.recent_changes">Recent Cape Changes</span></div>
-        <a href="capes.html" class="btn btn-sm btn-o" data-i18n="index.view_all">View All</a>
+        <a href="/capes" class="btn btn-sm btn-o" data-i18n="index.view_all">View All</a>
       </div>
       <div class="card" id="feed"></div>
     </div>
@@ -313,11 +314,33 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
     </div>
   </div>
 
+  <div class="sec" id="about">
+    <div class="sec-hd">
+      <div class="sec-title"><span class="ic">🧢</span> <h2 style="font-size:inherit;font-weight:inherit;display:inline">Free Minecraft cape checker</h2></div>
+    </div>
+    <div style="font-size:.9rem;color:var(--txt2);line-height:1.75;max-width:880px">
+      <p style="margin-bottom:.8rem">CapeSearch is a free <strong>Minecraft cape checker</strong> and player lookup for Java Edition. Type any username or UUID to see the cape a player is wearing right now, a 3D preview of their skin, their full name history, and the capes they have worn before.</p>
+      <p>Not sure which capes exist? Browse <a href="/capes">every Minecraft cape</a> with how rare each one is and how many players own it, <a href="/compare">compare two players</a> side by side, or hop on our <a href="/servers">community server</a> to show off your cape.</p>
+    </div>
+  </div>
+
   <div class="sec" id="faq">
     <div class="sec-hd">
       <div class="sec-title"><span class="ic">❓</span> <span data-i18n="faq.title">Frequently Asked Questions</span></div>
     </div>
     <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>How do I check what cape a Minecraft player has?</span> <span class="faq-chevron">▼</span></div>
+        <div class="faq-a">Type their username or UUID into the search box at the top of CapeSearch. You'll see the cape they are wearing right now, a 3D preview of their skin, their name history and the capes they have worn before.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Does CapeSearch work for Bedrock Edition?</span> <span class="faq-chevron">▼</span></div>
+        <div class="faq-a">CapeSearch is built for Minecraft Java Edition accounts, which are looked up by Mojang/Microsoft username or UUID.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Is CapeSearch free to use?</span> <span class="faq-chevron">▼</span></div>
+        <div class="faq-a">Yes. Looking up players, browsing every cape and comparing profiles are free. The store sells optional profile cosmetics such as backgrounds and banners.</div>
+      </div>
       <div class="faq-item">
         <div class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq.q1">What is CapeSearch?</span> <span class="faq-chevron">▼</span></div>
         <div class="faq-a" data-i18n="faq.a1">CapeSearch is a comprehensive Minecraft player tracking platform. You can look up any player's current cape, skin, name history, and cape change history in real time. We index millions of players and track cape changes as they happen across Java and Bedrock editions.</div>
@@ -345,7 +368,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
 <footer>
   <div class="foot-in">
     <div class="foot-brand"><div class="fl">Cape<span>Search</span></div><p>Not affiliated with Mojang or Microsoft.</p></div>
-    <div class="foot-col"><h4 data-i18n="footer.quick_links">Quick Links</h4><ul><li><a href="index.html" data-i18n="nav.home">Home</a></li><li><a href="capes.html" data-i18n="nav.capes">Capes</a></li><li><a href="compare.html">Compare</a></li><li><a href="servers.html" data-i18n="nav.servers">Servers</a></li><li><a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a></li></ul></div>
+    <div class="foot-col"><h4 data-i18n="footer.quick_links">Quick Links</h4><ul><li><a href="/" data-i18n="nav.home">Home</a></li><li><a href="/capes" data-i18n="nav.capes">Capes</a></li><li><a href="/compare">Compare</a></li><li><a href="/servers" data-i18n="nav.servers">Servers</a></li><li><a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a></li></ul></div>
     <div class="foot-col"><h4>Legal</h4><ul><li><a href="privacy">Privacy Policy</a></li><li><a href="terms">Terms of Service</a></li></ul></div>
   </div>
   <div class="foot-bot" data-i18n="footer.copyright">Copyright &copy; 2026 CapeSearch. All rights reserved.</div>
@@ -518,7 +541,7 @@ var CAPE_IMGS={
 };
 var UUIDS={dream:'69e76b14-1d14-4b87-9b5b-01b32e9b6f4c',technoblade:'b876ec32-e396-476b-a115-8438d83c67d4',tommyinnit:'e94de2df-60c0-4dea-baa2-e4c29d82cbb8',notch:'069a79f4-44e9-4726-a5be-fca90e38aaf5',ph1lza:'a5704282-91f1-400e-9e8e-e57d29562e70',skeppy:'d0e05de7-6067-454d-beae-c4dc7ad2ed9c',wilbur:'39f6d1b3-6fe2-44cc-8a70-3e5dace3c5d2',quackity:'5a9a9e45-d9ea-49cf-a23f-a8e27f0e2c26',sapnap:'cdb5b06a-2a89-4fcd-a4bf-63e0b02f8e84'};
 
-function profileUrl(n){return 'profile.html?name='+encodeURIComponent(n)}
+function profileUrl(n){return '/profile?name='+encodeURIComponent(n)}
 var NAMES={};CAPES.forEach(function(c){NAMES[c.id]=c.name});
 // Newest capes first (update when a cape is added). The banner shows NEW_CAPE until its end date.
 var NEWEST=['snowgolem','hero','twisted','aurora','builder','crafter'];
@@ -548,7 +571,7 @@ function renderFeed(changes){
     // capeId may be null on old KV entries — resolve it from the hash as a fallback
     var capeId = c.capeId || (c.capeHash ? HASH_IDS[c.capeHash] : null) || null;
     var imgSrc = capeId && CAPE_IMGS[capeId] ? CAPE_IMGS[capeId] : null;
-    var capeHref = capeId ? 'capes.html#'+capeId : 'capes.html';
+    var capeHref = capeId ? '/capes#'+capeId : '/capes';
     var capeEl = '';
     if(imgSrc){
       capeEl = '<a href="'+capeHref+'" title="View cape" style="display:block;flex-shrink:0">'
@@ -568,7 +591,7 @@ function renderFeed(changes){
     return'<div class="fi">'+
       '<img src="/head/'+c.uuid+'/32" onerror="this.src=\''+FB+'\'" alt="'+c.name+'"/>'+
       '<div class="fi-info">'+
-        '<div class="fi-name"><a href="profile.html?name='+encodeURIComponent(c.name)+'">'+c.name+'</a></div>'+
+        '<div class="fi-name"><a href="/profile?name='+encodeURIComponent(c.name)+'">'+c.name+'</a></div>'+
         '<div class="fi-detail">'+(capeId&&NAMES[capeId]?'Seen wearing <span class="cn">'+NAMES[capeId]+'</span>':'Cape spotted')+'</div>'+
       '</div>'+
       '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">'+
@@ -596,7 +619,7 @@ function renderPlayers(profiles){
   }
   el.innerHTML=profiles.map(function(p,i){
     var views=p.views>=1000?(p.views/1000).toFixed(1)+'K views':p.views+(p.views===1?' view':' views');
-    return '<a href="profile.html?name='+encodeURIComponent(p.name)+'" class="pc">'+
+    return '<a href="/profile?name='+encodeURIComponent(p.name)+'" class="pc">'+
       '<img src="'+avN(p.name)+'" onerror="this.src=\''+FB+'\'" alt="'+p.name+'"/>'+
       '<div style="min-width:0;flex:1"><div class="pn">'+p.name+'</div>'+
       '<div class="pm">👁 '+views+' this month</div></div>'+
@@ -622,7 +645,7 @@ function loadTopProfiles(){
 
 // ── SEARCH ────────────────────────────────────────────────────────────────────
 function dropItem(name,sub){
-  return '<div class="sri" onclick="location.href=\'profile.html?name='+encodeURIComponent(name)+'\'">'+
+  return '<div class="sri" onclick="location.href=\'/profile?name='+encodeURIComponent(name)+'\'">'+
     '<img src="'+avN(name)+'" onerror="this.src=\''+FB+'\'" alt="'+name+'"/>'+
     '<div><div class="sn">'+name+'</div><div class="ss">'+sub+'</div></div></div>';
 }
@@ -672,7 +695,7 @@ function setupSearch(qId,dropId){
   inp.addEventListener('keydown',function(e){
     if(e.key==='Enter'&&inp.value.trim()){
       drop.classList.remove('show');
-      location.href='profile.html?name='+encodeURIComponent(inp.value.trim());
+      location.href='/profile?name='+encodeURIComponent(inp.value.trim());
     }
   });
   document.addEventListener('click',function(e){
@@ -701,7 +724,7 @@ function renderSpotlight(kind){
   else list=CAPES.slice().sort(function(a,b){return b.wearers-a.wearers}).slice(0,6);
   document.getElementById('cgrid').innerHTML=list.map(function(c,i){
     var bdg=kind==='new'&&i===0?'<span class="bdg pill-new">NEW</span>':'';
-    return '<a class="cc" href="capes.html#'+c.id+'">'+bdg+'<img src="'+CAPE_IMGS[c.id]+'" alt="" loading="lazy"/>'+
+    return '<a class="cc" href="/capes#'+c.id+'">'+bdg+'<img src="'+CAPE_IMGS[c.id]+'" alt="" loading="lazy"/>'+
       '<div class="n">'+c.name+'</div><div class="o">'+c.wearers.toLocaleString('en-US')+' owners</div></a>';
   }).join('');
 }
@@ -720,7 +743,7 @@ document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click'
   });
   var nc=capeById(NEW_CAPE.id), el=document.getElementById('newcape');
   if(nc&&Date.now()<Date.parse(NEW_CAPE.until)){
-    el.href='capes.html#'+nc.id;
+    el.href='/capes#'+nc.id;
     document.getElementById('ncImg').src=CAPE_IMGS[nc.id]||'';
     document.getElementById('ncImg').alt=nc.name;
     document.getElementById('ncName').textContent=nc.name;

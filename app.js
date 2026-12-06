@@ -11,7 +11,7 @@ function renderCapeChangeFeed(container, changes, limit) {
              alt="${c.name}" />
         <div class="feed-info">
           <div class="feed-name">
-            <a href="profile.html?name=${encodeURIComponent(c.name)}">${c.name}</a>
+            <a href="/profile?name=${encodeURIComponent(c.name)}">${c.name}</a>
           </div>
           <div class="feed-detail">
             ${isEquip ? 'Equipped' : 'Removed'}
@@ -30,7 +30,7 @@ function renderCapeChangeFeed(container, changes, limit) {
 
 function renderPopularPlayers(container, players) {
   container.innerHTML = players.map(p => `
-    <a href="profile.html?name=${encodeURIComponent(p.name)}" class="player-card">
+    <a href="/profile?name=${encodeURIComponent(p.name)}" class="player-card">
       <img class="avatar"
            src="https://crafatar.com/avatars/${p.uuid}?size=64&overlay"
            onerror="this.src='https://crafatar.com/avatars/8667ba71-b85a-4004-af54-457a9734eed7?size=64'"
@@ -45,7 +45,7 @@ function renderPopularPlayers(container, players) {
 
 function renderFeaturedCapes(container, capes) {
   container.innerHTML = capes.map(c => `
-    <div class="cape-card" onclick="window.location.href='capes.html#${c.id}'">
+    <div class="cape-card" onclick="window.location.href='/capes#${c.id}'">
       <div class="cape-preview">
         <div style="
           width: 64px; height: 96px;
@@ -82,7 +82,7 @@ function setupSearch(inputId, dropdownId) {
     if (!matches.length) { dropdown.classList.remove('show'); return; }
 
     dropdown.innerHTML = matches.map(p => `
-      <div class="search-result-item" onclick="window.location.href='profile.html?name=${encodeURIComponent(p.name)}'">
+      <div class="search-result-item" onclick="window.location.href='/profile?name=${encodeURIComponent(p.name)}'">
         <img src="https://crafatar.com/avatars/${p.uuid}?size=64&overlay"
              onerror="this.src='https://crafatar.com/avatars/8667ba71-b85a-4004-af54-457a9734eed7?size=64'"
              alt="${p.name}" />
@@ -98,7 +98,7 @@ function setupSearch(inputId, dropdownId) {
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
       const q = input.value.trim();
-      if (q) window.location.href = `profile.html?name=${encodeURIComponent(q)}`;
+      if (q) window.location.href = `/profile?name=${encodeURIComponent(q)}`;
     }
   });
 

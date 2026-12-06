@@ -90,7 +90,7 @@ function _renderBellDrop(drop, notifications) {
   var rows = notifications.map(function(n) {
     if (n.type === 'item_received') return _itemNotifRow(n);
     var avatar = n.fromMcUuid ? '/head/' + _esc(n.fromMcUuid) + '/32' : FB;
-    var href   = n.fromMcUuid ? 'profile.html?name=' + encodeURIComponent(n.fromName) : '#';
+    var href   = n.fromMcUuid ? '/profile?name=' + encodeURIComponent(n.fromName) : '#';
     var unseen = !n.seen;
     return '<a href="' + href + '" style="display:flex;align-items:center;gap:.65rem;padding:.6rem .9rem;'
       + 'text-decoration:none;border-bottom:1px solid #0f1923;'
@@ -117,7 +117,7 @@ function _renderBellDrop(drop, notifications) {
 // "🎁 You received <item>" — links to the inventory page
 function _itemNotifRow(n) {
   var unseen = !n.seen;
-  return '<a href="inventory.html" style="display:flex;align-items:center;gap:.65rem;padding:.6rem .9rem;'
+  return '<a href="/inventory" style="display:flex;align-items:center;gap:.65rem;padding:.6rem .9rem;'
     + 'text-decoration:none;border-bottom:1px solid #0f1923;'
     + 'background:' + (unseen ? 'rgba(74,222,128,.06)' : 'none') + ';transition:background .12s" '
     + 'onmouseover="this.style.background=\'#182030\'" '
@@ -219,7 +219,7 @@ function _buildDropdown(displayName, accounts, activeUuid, hasAdminAccess) {
       var acc      = accounts[i];
       var isActive = acc.minecraftUuid === activeUuid;
       accountRows +=
-        '<a href="profile.html?name=' + _esc(acc.minecraftName) + '" '
+        '<a href="/profile?name=' + _esc(acc.minecraftName) + '" '
         + 'onclick="_setActive(event,\'' + _esc(acc.minecraftUuid) + '\',\'' + _esc(acc.minecraftName) + '\')" '
         + 'style="display:flex;align-items:center;gap:.6rem;padding:.5rem .75rem;text-decoration:none;'
         + 'background:' + (isActive ? '#182030' : 'none') + ';transition:background .12s" '
@@ -242,12 +242,12 @@ function _buildDropdown(displayName, accounts, activeUuid, hasAdminAccess) {
     +   '</div>'
     +   accountRows
     +   (showAdmin
-          ? '<a href="admin.html" style="display:flex;align-items:center;gap:.5rem;padding:.55rem .85rem;'
+          ? '<a href="/admin" style="display:flex;align-items:center;gap:.5rem;padding:.55rem .85rem;'
           +   'font-size:.85rem;color:#fbbf24;text-decoration:none;font-weight:600;border-bottom:1px solid #1e293b" '
           +   'onmouseover="this.style.background=\'#182030\'" '
           +   'onmouseout="this.style.background=\'none\'">⚡ Admin Panel</a>'
           : '')
-    +   '<a href="inventory.html" style="display:flex;align-items:center;gap:.5rem;padding:.55rem .85rem;'
+    +   '<a href="/inventory" style="display:flex;align-items:center;gap:.5rem;padding:.55rem .85rem;'
     +     'font-size:.85rem;color:#94a3b8;text-decoration:none;border-bottom:1px solid #1e293b" '
     +     'onmouseover="this.style.background=\'#182030\';this.style.color=\'#f1f5f9\'" '
     +     'onmouseout="this.style.background=\'none\';this.style.color=\'#94a3b8\'">🎒 Inventory</a>'

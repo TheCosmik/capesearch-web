@@ -7,14 +7,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<title>Player Profile – CapeSearch</title>
-<meta name="description" content="View this Minecraft player's cape, skin, name history, and profile on CapeSearch."/>
+<title>Minecraft Player Cape &amp; Skin Lookup | CapeSearch</title>
+<meta name="description" content="View any Minecraft player's cape, 3D skin, name history and cape history on CapeSearch."/>
 <meta property="og:type" content="profile"/>
 <meta property="og:site_name" content="CapeSearch"/>
 <meta property="og:title" content="Player Profile – CapeSearch"/>
 <meta property="og:description" content="View this Minecraft player's cape, skin, name history, and profile on CapeSearch."/>
 <meta property="og:image" content="https://capesearch.net/og-image.png"/>
-<link rel="canonical" id="canonicalTag" href="https://capesearch.net/profile.html"/>
+<link rel="canonical" id="canonicalTag" href="https://capesearch.net/profile"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="Player Profile – CapeSearch"/>
 <meta name="twitter:description" content="View this Minecraft player's cape, skin, name history, and profile on CapeSearch."/>
@@ -264,19 +264,19 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
 
 <nav class="nav">
   <div class="nav-in">
-    <a href="index.html" class="logo"><img class="logo-img" src="/logo.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 1px rgba(255,255,255,.55))"><b>Cape<span>Search</span></b></a>
+    <a href="/" class="logo"><img class="logo-img" src="/logo.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 1px rgba(255,255,255,.55))"><b>Cape<span>Search</span></b></a>
     <div class="nav-s">
       <span class="si">🔍</span>
       <input id="navQ" type="text" placeholder="Search player…" data-i18n-ph="nav.search" autocomplete="off"/>
       <div class="sdrop" id="navDrop"></div>
     </div>
     <div class="nav-links">
-      <a href="index.html" data-i18n="nav.home">Home</a>
-      <a href="capes.html" data-i18n="nav.capes">Capes</a>
-      <a href="servers.html" data-i18n="nav.servers">Servers</a>
-      <a href="compare.html">Compare</a>
+      <a href="/" data-i18n="nav.home">Home</a>
+      <a href="/capes" data-i18n="nav.capes">Capes</a>
+      <a href="/servers" data-i18n="nav.servers">Servers</a>
+      <a href="/compare">Compare</a>
       <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a>
-      <a href="index.html#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="/#faq" data-i18n="nav.faq">FAQ</a>
       <a href="https://capesearch.tebex.io" target="_blank" rel="noopener" data-i18n="nav.store">Store</a>
     </div>
     <button class="nav-burger" id="navBurger" aria-label="Toggle menu">☰</button>
@@ -286,12 +286,12 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
     </div>
   </div>
   <div class="nav-mob" id="navMob">
-    <a href="index.html" data-i18n="nav.home">Home</a>
-    <a href="capes.html" data-i18n="nav.capes">Capes</a>
-    <a href="servers.html" data-i18n="nav.servers">Servers</a>
-    <a href="compare.html">Compare</a>
+    <a href="/" data-i18n="nav.home">Home</a>
+    <a href="/capes" data-i18n="nav.capes">Capes</a>
+    <a href="/servers" data-i18n="nav.servers">Servers</a>
+    <a href="/compare">Compare</a>
     <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a>
-    <a href="index.html#faq" data-i18n="nav.faq">FAQ</a>
+    <a href="/#faq" data-i18n="nav.faq">FAQ</a>
     <a href="https://capesearch.tebex.io" target="_blank" rel="noopener" data-i18n="nav.store">Store</a>
   </div>
 </nav>
@@ -431,7 +431,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
 <footer>
   <div class="foot-in">
     <div class="foot-brand"><div class="fl">Cape<span>Search</span></div><p>Not affiliated with Mojang or Microsoft.</p></div>
-    <div class="foot-col"><h4 data-i18n="footer.quick_links">Quick Links</h4><ul><li><a href="index.html" data-i18n="nav.home">Home</a></li><li><a href="capes.html" data-i18n="nav.capes">Capes</a></li><li><a href="compare.html">Compare</a></li><li><a href="servers.html" data-i18n="nav.servers">Servers</a></li><li><a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a></li></ul></div>
+    <div class="foot-col"><h4 data-i18n="footer.quick_links">Quick Links</h4><ul><li><a href="/" data-i18n="nav.home">Home</a></li><li><a href="/capes" data-i18n="nav.capes">Capes</a></li><li><a href="/compare">Compare</a></li><li><a href="/servers" data-i18n="nav.servers">Servers</a></li><li><a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a></li></ul></div>
     <div class="foot-col"><h4>Legal</h4><ul><li><a href="privacy">Privacy Policy</a></li><li><a href="terms">Terms of Service</a></li></ul></div>
   </div>
   <div class="foot-bot" data-i18n="footer.copyright">Copyright &copy; 2026 CapeSearch. All rights reserved.</div>
@@ -887,10 +887,10 @@ function avN(name){return'/head/'+encodeURIComponent(name)+'/32'}
 function body(uuid){return'https://mc-heads.net/player/'+uuid}
 
 function _setOG(name, uuid) {
-  var title = name + ' – CapeSearch';
-  var desc  = 'View ' + name + '\'s Minecraft cape, skin, name history, and profile on CapeSearch.';
+  var title = name + ' – Minecraft Cape & Skin | CapeSearch';
+  var desc  = 'See what cape ' + name + ' is wearing, plus their 3D skin, name history and every cape they have worn. Minecraft cape checker by CapeSearch.';
   var img   = uuid ? 'https://capesearch.net/head/' + uuid + '/128' : 'https://capesearch.net/og-image.png';
-  var url   = 'https://capesearch.net/profile.html?name=' + encodeURIComponent(name);
+  var url   = 'https://capesearch.net/profile?name=' + encodeURIComponent(name);
   document.title = title;
   function sm(sel, val) { var el = document.querySelector(sel); if (el) el.setAttribute('content', val); }
   sm('meta[name="description"]', desc);
@@ -916,7 +916,7 @@ var resolvedUUID=UUIDS[key]||null;
 function applyUUID(uuid,canonName){
   var displayName=canonName||dname;
   _setOG(displayName, uuid);
-  document.title=displayName+' – CapeSearch';
+  document.title=displayName+' – Minecraft Cape & Skin | CapeSearch';
   var _puEl=document.getElementById('pUser');
   _puEl.textContent=displayName;
   _puEl.dataset.playerName=displayName; // keep clean name separate from badge markup
@@ -947,7 +947,7 @@ function applyUUID(uuid,canonName){
 }
 
 // Set placeholder immediately with local data or loading state
-document.title=dname+' – CapeSearch';
+document.title=dname+' – Minecraft Cape & Skin | CapeSearch';
 var _puElInit=document.getElementById('pUser');
 _puElInit.textContent=dname;
 _puElInit.dataset.playerName=dname; // keep clean name separate from badge markup
@@ -1160,7 +1160,7 @@ function loadFollowing(ownerClerkId) {
         return;
       }
       grid.innerHTML = list.map(function(p) {
-        return '<a href="profile.html?name=' + encodeURIComponent(p.name) + '" class="pc">' +
+        return '<a href="/profile?name=' + encodeURIComponent(p.name) + '" class="pc">' +
           '<img src="' + avN(p.name) + '" onerror="this.src=\'' + FB + '\'" alt="' + p.name + '"/>' +
           '<div><div class="pn">' + p.name + '</div></div></a>';
       }).join('');
@@ -1184,7 +1184,7 @@ function loadFollowers(cleanUuid) {
         return;
       }
       grid.innerHTML = list.map(function(f) {
-        var href = f.mcUuid ? 'profile.html?name=' + encodeURIComponent(f.name) : '#';
+        var href = f.mcUuid ? '/profile?name=' + encodeURIComponent(f.name) : '#';
         var avatar = f.mcUuid
           ? '/head/' + f.mcUuid + '/42'
           : FB;
@@ -1527,13 +1527,13 @@ function _renderComments(comments,isOwner,currentUserId){
     var _activeMcUuid=currentUserId?localStorage.getItem('cs-active-mc:'+currentUserId):null;
     var canDelete=isOwner||(_activeMcUuid&&c.authorUuid&&c.authorUuid===_activeMcUuid);
     return'<div class="comment" id="cmt-'+escHtml(c.id)+'">'+
-      '<a href="profile.html?name='+encodeURIComponent(c.authorName)+'" style="flex-shrink:0;display:block">'+
+      '<a href="/profile?name='+encodeURIComponent(c.authorName)+'" style="flex-shrink:0;display:block">'+
         '<img class="comment-av" src="/head/'+encodeURIComponent(c.authorUuid)+'/36" '+
           'onerror="this.src=\'/head/Steve/36\'" alt="" style="display:block">'+
       '</a>'+
       '<div class="comment-body">'+
         '<span style="display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-bottom:.2rem">'+
-          '<a class="comment-author" href="profile.html?name='+encodeURIComponent(c.authorName)+'" style="color:var(--txt);text-decoration:none;margin-bottom:0" onmouseover="this.style.color=\'var(--green)\'" onmouseout="this.style.color=\'var(--txt)\'">'+escHtml(c.authorName)+'</a>'+
+          '<a class="comment-author" href="/profile?name='+encodeURIComponent(c.authorName)+'" style="color:var(--txt);text-decoration:none;margin-bottom:0" onmouseover="this.style.color=\'var(--green)\'" onmouseout="this.style.color=\'var(--txt)\'">'+escHtml(c.authorName)+'</a>'+
           commentRoleBadge(c.authorRole,c.authorBeta,c.authorVip,c.authorXmas)+
         '</span>'+
         '<div class="comment-text">'+escHtml(c.text)+'</div>'+
@@ -1801,7 +1801,7 @@ async function loadCatEntries(catId) {
       return;
     }
     grid.innerHTML = entries.map(function(e) {
-      var href = 'profile.html?name=' + encodeURIComponent(e.name);
+      var href = '/profile?name=' + encodeURIComponent(e.name);
       var avatar = '/head/' + e.uuid + '/32';
       return '<a href="'+href+'" class="saved-entry">'+
         '<img src="'+avatar+'" onerror="this.src=\''+escHtml('/head/Steve/32')+'\'" alt="'+escHtml(e.name)+'"/>'+
@@ -2102,7 +2102,7 @@ document.getElementById('tabBar').addEventListener('click',function(e){
   var _st=null;
 
   function dropItem(name,sub){
-    return '<div class="sri" onclick="location.href=\'profile.html?name='+encodeURIComponent(name)+'\'">'+
+    return '<div class="sri" onclick="location.href=\'/profile?name='+encodeURIComponent(name)+'\'">'+
       '<img src="'+avN(name)+'" onerror="this.src=\''+FB+'\'" alt="'+name+'"/>'+
       '<div><div class="sn">'+name+'</div><div class="ss">'+sub+'</div></div></div>';
   }
@@ -2144,7 +2144,7 @@ document.getElementById('tabBar').addEventListener('click',function(e){
   inp.addEventListener('keydown',function(e){
     if(e.key==='Enter'&&inp.value.trim()){
       drop.classList.remove('show');
-      location.href='profile.html?name='+encodeURIComponent(inp.value.trim());
+      location.href='/profile?name='+encodeURIComponent(inp.value.trim());
     }
   });
   document.addEventListener('click',function(e){
@@ -2211,7 +2211,7 @@ function openModal(id){
               var vip=!!p.vip, own=!!p.claimed;
               var col=vip?'var(--green)':'var(--txt)';
               var bdr=vip?'rgba(74,222,128,.3)':own?'rgba(96,165,250,.35)':'var(--bdr)';
-              return '<a href="profile.html?name='+encodeURIComponent(p.name)+'" '+
+              return '<a href="/profile?name='+encodeURIComponent(p.name)+'" '+
                 (own?'title="Verified owner: claimed their CapeSearch profile" ':'')+
                 'style="display:inline-block;padding:.3rem .7rem;background:var(--bg2);border:1px solid '+bdr+';border-radius:20px;'+
                 'color:'+col+';text-decoration:none;font-size:.85rem;font-weight:500;white-space:nowrap" '+

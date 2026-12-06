@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <script src="/auth-fetch.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
@@ -89,13 +90,13 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
 
 <nav class="nav">
   <div class="nav-in">
-    <a href="index.html" class="logo"><img class="logo-img" src="/logo.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 1px rgba(255,255,255,.55))"><b>Cape<span>Search</span></b></a>
+    <a href="/" class="logo"><img class="logo-img" src="/logo.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 1px rgba(255,255,255,.55))"><b>Cape<span>Search</span></b></a>
     <div class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="capes.html">Capes</a>
-      <a href="servers.html">Servers</a>
+      <a href="/">Home</a>
+      <a href="/capes">Capes</a>
+      <a href="/servers">Servers</a>
       <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener">Discord</a>
-      <a href="admin.html">Admin</a>
+      <a href="/admin">Admin</a>
       <a href="https://capesearch.tebex.io" target="_blank" rel="noopener">Store</a>
     </div>
     <button class="nav-burger" id="navBurger" aria-label="Toggle menu">☰</button>
@@ -105,11 +106,11 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
     </div>
   </div>
   <div class="nav-mob" id="navMob">
-    <a href="index.html">Home</a>
-    <a href="capes.html">Capes</a>
-    <a href="servers.html">Servers</a>
+    <a href="/">Home</a>
+    <a href="/capes">Capes</a>
+    <a href="/servers">Servers</a>
     <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener">Discord</a>
-    <a href="admin.html">Admin</a>
+    <a href="/admin">Admin</a>
     <a href="https://capesearch.tebex.io" target="_blank" rel="noopener">Store</a>
   </div>
 </nav>
@@ -129,7 +130,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
       <h1>🚩 Report Archive</h1>
       <p>All dismissed reports — including those where the comment was deleted.</p>
     </div>
-    <a href="admin.html#sec-reports" class="btn btn-o btn-sm">← Back to Admin</a>
+    <a href="/admin#sec-reports" class="btn btn-o btn-sm">← Back to Admin</a>
   </div>
 </div>
 
@@ -257,7 +258,7 @@ function renderArchive() {
                'style="width:32px;height:32px;border-radius:4px;image-rendering:pixelated"/>' +
           '<div>' +
             '<div style="font-weight:700;font-size:.95rem">' + escR(r.commentAuthorName || 'Unknown') + '</div>' +
-            '<div class="rc-meta">Profile: <a href="profile.html?uuid=' + escR(r.profileUuid) + '" target="_blank" style="color:var(--blue)">' + escR(r.profileName || r.profileUuid) + '</a> · ' + fmtTs(r.ts) + '</div>' +
+            '<div class="rc-meta">Profile: <a href="/profile?uuid=' + escR(r.profileUuid) + '" target="_blank" style="color:var(--blue)">' + escR(r.profileName || r.profileUuid) + '</a> · ' + fmtTs(r.ts) + '</div>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:.4rem;flex-shrink:0">' +

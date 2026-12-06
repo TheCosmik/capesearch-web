@@ -1,7 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 Disallow: /admin.html
+Disallow: /inventory
 Disallow: /inventory.html
+Disallow: /reports-archive
 Disallow: /reports-archive.html
+Disallow: /api/
 
 Sitemap: https://capesearch.net/sitemap.xml

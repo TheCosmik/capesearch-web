@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+<meta name="robots" content="noindex,nofollow"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <script src="/auth-fetch.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
@@ -140,13 +141,13 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
 
 <nav class="nav">
   <div class="nav-in">
-    <a href="index.html" class="logo"><img class="logo-img" src="/logo.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 1px rgba(255,255,255,.55))"><b>Cape<span>Search</span></b></a>
+    <a href="/" class="logo"><img class="logo-img" src="/logo.png" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 1px rgba(255,255,255,.55))"><b>Cape<span>Search</span></b></a>
     <div class="nav-links">
-      <a href="index.html" data-i18n="nav.home">Home</a>
-      <a href="capes.html" data-i18n="nav.capes">Capes</a>
-      <a href="servers.html" data-i18n="nav.servers">Servers</a>
+      <a href="/" data-i18n="nav.home">Home</a>
+      <a href="/capes" data-i18n="nav.capes">Capes</a>
+      <a href="/servers" data-i18n="nav.servers">Servers</a>
       <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a>
-      <a href="admin.html" class="on" data-i18n="nav.admin">Admin</a>
+      <a href="/admin" class="on" data-i18n="nav.admin">Admin</a>
       <a href="https://capesearch.tebex.io" target="_blank" rel="noopener" data-i18n="nav.store">Store</a>
     </div>
     <button class="nav-burger" id="navBurger" aria-label="Toggle menu">☰</button>
@@ -156,11 +157,11 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
     </div>
   </div>
   <div class="nav-mob" id="navMob">
-    <a href="index.html" data-i18n="nav.home">Home</a>
-    <a href="capes.html" data-i18n="nav.capes">Capes</a>
-    <a href="servers.html" data-i18n="nav.servers">Servers</a>
+    <a href="/" data-i18n="nav.home">Home</a>
+    <a href="/capes" data-i18n="nav.capes">Capes</a>
+    <a href="/servers" data-i18n="nav.servers">Servers</a>
     <a href="https://discord.gg/g8AqWJaVEK" target="_blank" rel="noopener" data-i18n="nav.discord">Discord</a>
-    <a href="admin.html" class="on" data-i18n="nav.admin">Admin</a>
+    <a href="/admin" class="on" data-i18n="nav.admin">Admin</a>
     <a href="https://capesearch.tebex.io" target="_blank" rel="noopener" data-i18n="nav.store">Store</a>
   </div>
 </nav>
@@ -196,7 +197,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
     <div style="font-size:3rem;margin-bottom:1rem">🚫</div>
     <div style="font-size:1.1rem;font-weight:700;margin-bottom:.5rem">Access Denied</div>
     <div style="font-size:.875rem;color:var(--txt2);margin-bottom:1.5rem">This panel is restricted to the site Owner.</div>
-    <a href="index.html" class="btn btn-o">← Back to Home</a>
+    <a href="/" class="btn btn-o">← Back to Home</a>
   </div>
 
   <div id="stateNotLoggedIn" style="display:none;text-align:center;padding:4rem 1rem">
@@ -646,7 +647,7 @@ function renderTable(filtered) {
 
     return '<tr data-name="' + (p.name||'').toLowerCase() + '" data-uuid="' + p.uuid + '" data-role="' + (p.role||'') + '" data-beta="' + (p.beta ? '1' : '') + '" data-vip="' + (p.vip ? '1' : '') + '">' +
       '<td style="width:42px"><img src="/head/' + p.uuid + '/36" style="width:36px;height:36px;border-radius:5px;image-rendering:pixelated;display:block" onerror="this.style.opacity=\'.3\'"/></td>' +
-      '<td><a href="profile.html?name=' + encodeURIComponent(p.name||p.uuid) + '" style="font-weight:700;font-size:.875rem">' + (p.name||p.uuid.slice(0,8)) + '</a></td>' +
+      '<td><a href="/profile?name=' + encodeURIComponent(p.name||p.uuid) + '" style="font-weight:700;font-size:.875rem">' + (p.name||p.uuid.slice(0,8)) + '</a></td>' +
       '<td style="font-family:monospace;font-size:.75rem;color:var(--txt2)">' +
         '<span title="' + shortUuid + '">' + dispUuid + '</span>' +
         ' <button class="btn btn-sm btn-o" onclick="copyUuid(\'' + p.uuid + '\',this)" style="padding:.15rem .45rem;font-size:.7rem">📋</button>' +
@@ -900,7 +901,7 @@ function renderHolidays() {
           '<div style="font-weight:700;font-size:.92rem;margin-bottom:.15rem">' + h.name + ' <span style="font-size:.8rem;font-weight:700;color:' + (on ? 'var(--green)' : 'var(--red)') + '">' + (on ? '🟢 On now' + why : '🔴 Off now') + '</span></div>' +
           '<div style="font-size:.78rem;color:var(--txt2);line-height:1.5">' + h.desc + '</div>' +
         '</div>' +
-        '<a class="btn btn-o btn-sm" href="index.html?holiday=' + h.id + '" target="_blank" rel="noopener" title="See it on the home page without switching it on for everyone">👁 Preview</a>' +
+        '<a class="btn btn-o btn-sm" href="/?holiday=' + h.id + '" target="_blank" rel="noopener" title="See it on the home page without switching it on for everyone">👁 Preview</a>' +
       '</div>' +
       '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' + seg('auto', '📅 Auto (by date)') + seg('on', '🟢 Always on') + seg('off', '🔴 Always off') + '</div>' +
       '<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.82rem;color:var(--txt2)">' +
@@ -1216,7 +1217,7 @@ function loadReports() {
             // Commented-on profile
             '<div style="flex:1;min-width:220px">'+
               '<div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem">Profile Comment Is On</div>'+
-              '<a href="profile.html?name='+encodeURIComponent(r.profileName||r.profileUuid)+'" style="font-size:.82rem;font-weight:600">'+
+              '<a href="/profile?name='+encodeURIComponent(r.profileName||r.profileUuid)+'" style="font-size:.82rem;font-weight:600">'+
                 escR(r.profileName||r.profileUuid)+' &rarr;'+
               '</a>'+
             '</div>'+
@@ -1228,7 +1229,7 @@ function loadReports() {
             '<img src="/head/'+r.commentAuthorUuid+'/28" style="width:28px;height:28px;border-radius:4px;image-rendering:pixelated;flex-shrink:0" onerror="this.style.opacity=\'.3\'"/>'+
             '<div>'+
               '<div style="font-size:.72rem;color:var(--muted)">Commenter</div>'+
-              '<a href="profile.html?name='+encodeURIComponent(r.commentAuthorName)+'" style="font-weight:700;font-size:.85rem">'+r.commentAuthorName+'</a>'+
+              '<a href="/profile?name='+encodeURIComponent(r.commentAuthorName)+'" style="font-weight:700;font-size:.85rem">'+r.commentAuthorName+'</a>'+
             '</div>'+
           '</div>'+
           // Comment text

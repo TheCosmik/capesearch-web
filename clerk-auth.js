@@ -284,6 +284,7 @@ function _setActive(e, uuid, name) {
   if (userId) localStorage.setItem(_activeKey(userId), uuid);
   var avatarEl = document.getElementById('_uAvatar');
   if (avatarEl) avatarEl.src = _mcFace(uuid);
+  try { window.dispatchEvent(new CustomEvent('cs-active-changed', { detail: { uuid: uuid } })); } catch (err) {}
   _menuOpen = false;
   var drop = document.getElementById('_uDrop');
   if (drop) drop.style.display = 'none';

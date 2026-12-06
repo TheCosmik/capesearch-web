@@ -212,6 +212,8 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
       ⚠ You don't have a claimed Minecraft profile linked. <a href="/">Search your username</a> and claim your profile so items can be equipped.
     </div>
 
+    <div id="invWho" style="display:none;font-size:.85rem;color:var(--txt2);margin-bottom:1rem"></div>
+
     <!-- Badges: choose which ones show on your profile -->
     <div class="badges-card" id="badgesCard" style="display:none">
       <h2>🏅 Badges</h2>
@@ -349,7 +351,7 @@ function loadBadges(uuid){
   fetch('/api/player-textures?action=get-my-badges&uuid='+encodeURIComponent(uuid))
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){
-      if(!d || !d.badges) return;
+      if(!d || !d.badges || uuid !== _activeUuid) return;
       var mine = BADGES.filter(function(b){ return d.badges[b.id]; });
       var card = document.getElementById('badgesCard');
       if(!mine.length){ card.style.display = 'none'; return; }
@@ -387,7 +389,7 @@ function loadInventory(uuid){
   fetch('/api/player-textures?action=get-inventory&uuid='+encodeURIComponent(uuid))
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){
-      if(!d) return;
+      if(!d || uuid !== _activeUuid) return;   // ignore a late answer for an account that is no longer selected
       _equipped = d.equipped || {};
       // Map owned package IDs to catalog entries
       var ownedIds = new Set(d.items || []);
@@ -415,24 +417,32 @@ window.addEventListener('load', function(){
     document.getElementById('invMain').style.display = 'block';
     _clerkUserId = user.id;
 
-    // Get active claimed Minecraft UUID from localStorage (same logic as clerk-auth.js)
-    var activeKey = 'cs_active_' + user.id;
-    var stored    = localStorage.getItem(activeKey);
-
-    // Fetch linked Minecraft accounts to find active UUID
-    fetch('/api/get-user-minecraft?clerkUserId=' + encodeURIComponent(user.id))
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(d){
-      var accounts = (d && d.accounts) || [];
-      var active   = accounts.find(function(a){ return a.minecraftUuid === stored; }) || accounts[0];
+    // Each claimed Minecraft account has its own inventory. Which one is selected lives in localStorage under
+    // the same key the account menu in clerk-auth.js writes ('cs-active-mc:' + login id).
+    var accounts = [];
+    function norm(u){ return String(u || '').replace(/-/g,'').toLowerCase(); }
+    function showActive(){
+      var stored = norm(localStorage.getItem('cs-active-mc:' + user.id));
+      var active = accounts.find(function(a){ return norm(a.minecraftUuid) === stored; }) || accounts[0];
       if(!active){
         document.getElementById('noAccountWarn').style.display = 'block';
         renderGrid(); // show empty state
         return;
       }
-      var cleanUuid = active.minecraftUuid.replace(/-/g,'').toLowerCase();
-      loadInventory(cleanUuid);
-    })
+      var who = document.getElementById('invWho');
+      who.style.display = 'block';
+      who.innerHTML = 'Showing the inventory of <strong style="color:var(--txt)">' + escHtml(active.minecraftName || 'your account') + '</strong>' +
+        (accounts.length > 1 ? '. Switch accounts from the menu in the top right.' : '');
+      _allItems = []; _equipped = {};
+      renderGrid();
+      loadInventory(norm(active.minecraftUuid));
+    }
+    // switching accounts in the top-right menu swaps the inventory without a reload
+    window.addEventListener('cs-active-changed', showActive);
+
+    fetch('/api/get-user-minecraft?clerkUserId=' + encodeURIComponent(user.id))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ accounts = (d && d.accounts) || []; showActive(); })
     .catch(function(){
       document.getElementById('noAccountWarn').style.display = 'block';
       renderGrid();

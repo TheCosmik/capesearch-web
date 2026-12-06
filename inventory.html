@@ -82,6 +82,23 @@ a:hover{text-decoration:underline}
 .inv-equip{width:100%;justify-content:center}
 .equipped-badge{position:absolute;top:.5rem;right:.5rem;background:var(--green);color:#0f1923;font-size:.62rem;font-weight:800;padding:.15rem .45rem;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
 
+/* BADGES: choose which show on your profile */
+.badges-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad2);padding:1rem 1.15rem;margin-bottom:1.5rem}
+.badges-card h2{font-size:1rem;font-weight:800;margin-bottom:.15rem}
+.badges-card .sub{font-size:.78rem;color:var(--txt2);margin-bottom:.8rem}
+.bd-row{display:flex;align-items:center;gap:.9rem;padding:.65rem 0;border-top:1px solid var(--bdr);flex-wrap:wrap}
+.bd-row:first-of-type{border-top:none}
+.bd-pill{display:inline-flex;align-items:center;padding:.18rem .6rem;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.02em;min-width:92px;justify-content:center}
+.bd-desc{flex:1;min-width:160px;font-size:.8rem;color:var(--txt2)}
+.bd-sw{display:flex;align-items:center;gap:.55rem;font-size:.78rem;font-weight:700;color:var(--txt2);cursor:pointer;user-select:none}
+.bd-sw input{position:absolute;opacity:0;pointer-events:none}
+.bd-track{width:42px;height:24px;border-radius:999px;background:var(--bdr2);position:relative;transition:background .2s;flex-shrink:0}
+.bd-track::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.bd-sw input:checked + .bd-track{background:var(--green2)}
+.bd-sw input:checked + .bd-track::after{transform:translateX(18px)}
+.bd-sw input:focus-visible + .bd-track{outline:2px solid var(--green);outline-offset:2px}
+.bd-sw input:disabled + .bd-track{opacity:.5}
+
 /* EMPTY STATE */
 .inv-empty{text-align:center;padding:4rem 2rem;color:var(--muted)}
 .inv-empty .big{font-size:3rem;margin-bottom:.75rem}
@@ -192,6 +209,13 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
   <div id="invMain" style="display:none">
     <div class="no-account" id="noAccountWarn">
       ⚠ You don't have a claimed Minecraft profile linked. <a href="index.html">Search your username</a> and claim your profile so items can be equipped.
+    </div>
+
+    <!-- Badges: choose which ones show on your profile -->
+    <div class="badges-card" id="badgesCard" style="display:none">
+      <h2>🏅 Badges</h2>
+      <div class="sub">Switch a badge off to hide it from your profile, comments and comparisons. You keep it and can switch it back on any time.</div>
+      <div id="badgeRows"></div>
     </div>
 
     <!-- Category tabs -->
@@ -314,9 +338,51 @@ function saveEquipped(){
   }).catch(function(){});
 }
 
+// ── Badges: show / hide on your profile ──────────────────────────────────────
+var BADGES = [
+  { id:'vip',    pill:'💎 VIP',        style:'background:rgba(74,222,128,.15);color:#4ade80',                                                      desc:'VIP supporter. Also turns your name green on your profile.' },
+  { id:'beta',   pill:'🧪 Beta Tester', style:'background:rgba(167,139,250,.15);color:#a78bfa',                                                     desc:'Thanks for helping test CapeSearch early.' },
+  { id:'xmas26', pill:'🎄2026',        style:'background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fca5a5', desc:'Limited edition: you were here for Christmas 2026.' },
+];
+function loadBadges(uuid){
+  fetch('/api/player-textures?action=get-my-badges&uuid='+encodeURIComponent(uuid))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d || !d.badges) return;
+      var mine = BADGES.filter(function(b){ return d.badges[b.id]; });
+      var card = document.getElementById('badgesCard');
+      if(!mine.length){ card.style.display = 'none'; return; }
+      card.style.display = 'block';
+      document.getElementById('badgeRows').innerHTML = mine.map(function(b){
+        var shown = !(d.hidden && d.hidden[b.id]);
+        return '<div class="bd-row">'
+          +'<span class="bd-pill" style="'+b.style+'">'+b.pill+'</span>'
+          +'<div class="bd-desc">'+b.desc+'</div>'
+          +'<label class="bd-sw"><span id="bdl-'+b.id+'">'+(shown?'Shown on profile':'Hidden')+'</span>'
+          +'<input type="checkbox" id="bd-'+b.id+'" '+(shown?'checked':'')+' onchange="setBadgeShown(this.dataset.b,this)" data-b="'+b.id+'">'
+          +'<span class="bd-track"></span></label>'
+        +'</div>';
+      }).join('');
+    })
+    .catch(function(){});
+}
+function setBadgeShown(id, box){
+  if(!_activeUuid) return;
+  var show = box.checked, label = document.getElementById('bdl-'+id);
+  box.disabled = true;
+  fetch('/api/player-textures?action=set-badge-visibility', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ uuid: _activeUuid, badge: id, show: show })
+  })
+  .then(function(r){ if(!r.ok) throw new Error(); box.disabled = false; label.textContent = show ? 'Shown on profile' : 'Hidden'; })
+  .catch(function(){ box.checked = !show; box.disabled = false; alert('Could not save that. Please try again.'); });
+}
+
 // ── Load inventory from API ───────────────────────────────────────────────────
 function loadInventory(uuid){
   _activeUuid = uuid;
+  loadBadges(uuid);
   fetch('/api/player-textures?action=get-inventory&uuid='+encodeURIComponent(uuid))
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){

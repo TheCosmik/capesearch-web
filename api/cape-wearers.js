@@ -84,6 +84,7 @@ module.exports = async function handler(req, res) {
       ...uuids.map(u => ['GET', `pname:${u}`]),
       ...uuids.map(u => ['GET', `tex:${u}`]),
       ...uuids.map(u => ['GET', `perk-vip:${u}`]),
+      ...uuids.map(u => ['GET', `profile-settings:${u}`]),
     ]);
 
     let wearers = uuids.map((u, i) => {
@@ -91,7 +92,10 @@ module.exports = async function handler(req, res) {
       if (!name && batch[n + i]) {
         try { const t = JSON.parse(batch[n + i]); if (t && t.name) name = String(t.name); } catch {}
       }
-      return { uuid: u, name, vip: batch[2 * n + i] === '1', claimed: claimedSet.has(u) };
+      // A player can hide their VIP badge from the Inventory page
+      let vipHidden = false;
+      try { const st = batch[3 * n + i] ? JSON.parse(batch[3 * n + i]) : null; vipHidden = !!(st && st.hiddenBadges && st.hiddenBadges.vip); } catch {}
+      return { uuid: u, name, vip: batch[2 * n + i] === '1' && !vipHidden, claimed: claimedSet.has(u) };
     });
 
     // Only include players whose name we have on record

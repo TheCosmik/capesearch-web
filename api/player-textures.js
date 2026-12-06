@@ -204,6 +204,16 @@ async function getXmas(cleanUuid) {
   return stored === '1';
 }
 
+// Badges a player chose to hide on their own profile: profile-settings:{uuid}.hiddenBadges = { vip, beta, xmas26 }
+// (set from the Inventory page). Hidden badges are removed from every public response; admins still see the truth.
+const HIDEABLE_BADGES = ['vip', 'beta', 'xmas26'];
+function hiddenFrom(settings) {
+  let s = settings;
+  if (typeof s === 'string') { try { s = JSON.parse(s); } catch { s = null; } }
+  const h = s && typeof s === 'object' && s.hiddenBadges;
+  return (h && typeof h === 'object') ? h : {};
+}
+
 // Returns true if ANY Minecraft account linked to clerkUserId has owner role.
 async function isOwnerByClerkId(clerkUserId) {
   const [raw] = await kvPipeline([['GET', `user-minecraft:${clerkUserId}`]]);
@@ -662,6 +672,36 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+  // ── Badge visibility (the player's own choice, from the Inventory page) ─────
+  // GET  /api/player-textures?action=get-my-badges&uuid=…   (signed in, must be their own claimed profile)
+  //      → { badges: { vip, beta, xmas26 }, hidden: { … } }   only the badges they actually have
+  // POST /api/player-textures?action=set-badge-visibility   Body: { uuid, badge: 'vip'|'beta'|'xmas26', show: bool }
+  if (req.query.action === 'get-my-badges' || req.query.action === 'set-badge-visibility') {
+    const isSet = req.query.action === 'set-badge-visibility';
+    if (isSet !== (req.method === 'POST')) return res.status(405).json({ error: 'Method not allowed' });
+    const clerkUserId = await authUser(req);
+    if (!clerkUserId) return res.status(401).json({ error: 'Please sign in.' });
+    const rawUuid = String((isSet ? (req.body || {}).uuid : req.query.uuid) || '');
+    const clean = rawUuid.replace(/-/g, '').toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(clean)) return res.status(400).json({ error: 'invalid uuid' });
+    const claim = await kvGet(`claimed:${clean}`);
+    if (!claim || claim === KV_READ_ERROR || claim.clerkUserId !== clerkUserId) return res.status(403).json({ error: 'not your profile' });
+    res.setHeader('Cache-Control', 'no-store');
+    if (isSet) {
+      const { badge, show } = req.body || {};
+      if (!HIDEABLE_BADGES.includes(badge)) return res.status(400).json({ error: 'Unknown badge' });
+      const existing = await kvGet(`profile-settings:${clean}`);
+      const settings = (existing && existing !== KV_READ_ERROR && typeof existing === 'object') ? existing : {};
+      const hidden = { ...hiddenFrom(settings) };
+      if (show) delete hidden[badge]; else hidden[badge] = true;
+      if (Object.keys(hidden).length) settings.hiddenBadges = hidden; else delete settings.hiddenBadges;
+      await kvSet(`profile-settings:${clean}`, settings);
+      return res.status(200).json({ ok: true, hidden });
+    }
+    const [vipV, betaV, xmasV, settingsRaw] = await Promise.all([getVip(clean), getBeta(clean), getXmas(clean), kvGet(`profile-settings:${clean}`)]);
+    return res.status(200).json({ badges: { vip: !!vipV, beta: !!betaV, xmas26: !!xmasV }, hidden: hiddenFrom(settingsRaw) });
+  }
+
   // ── Give / take the 🎄2026 Christmas badge (admin or owner) ──────────────
   // POST /api/player-textures?action=set-xmas26   Body: { targetUuid, on: true|false }
   // Taking it away stores 'x' (not a delete) so the automatic award never hands it back to that player.
@@ -826,18 +866,20 @@ module.exports = async function handler(req, res) {
         cmds.push(['GET', `role-beta:${u}`]);
         cmds.push(['GET', `perk-vip:${u}`]);
         cmds.push(['GET', `badge-xmas26:${u}`]);
+        cmds.push(['GET', `profile-settings:${u}`]);
       });
       const results = await kvPipeline(cmds);
       const roleMap = {};
       uniqueAuthorUuids.forEach((u, i) => {
-        const base = i * 4;
+        const base = i * 5;
         let role = results[base];
         if (u === OWNER_UUID) role = 'owner';
+        const hid = hiddenFrom(results[base + 4]);
         roleMap[u] = {
           authorRole: (role && role !== KV_READ_ERROR) ? role : null,
-          authorBeta: results[base + 1] === '1',
-          authorVip:  results[base + 2] === '1',
-          authorXmas: results[base + 3] === '1',
+          authorBeta: results[base + 1] === '1' && !hid.beta,
+          authorVip:  results[base + 2] === '1' && !hid.vip,
+          authorXmas: results[base + 3] === '1' && !hid.xmas26,
         };
       });
       comments.forEach(c => {
@@ -1236,14 +1278,16 @@ module.exports = async function handler(req, res) {
     kvPipeline([['ZADD', 'tracked:players', 'NX', 0, cleanUuid]]).catch(() => {});
 
     // Fetch KV history + role + cached textures first (cheap); Mojang only if needed.
-    const [history, role, beta, vip, xmas26, cachedTex] = await Promise.all([
+    const [history, role, beta, vip, xmas26, cachedTex, settingsRaw] = await Promise.all([
       getCapeHistory(uuid),
       getRole(cleanUuid),
       getBeta(cleanUuid),
       getVip(cleanUuid),
       getXmas(cleanUuid),
       kvGet(`tex:${cleanUuid}`),
+      kvGet(`profile-settings:${cleanUuid}`),
     ]);
+    const hid = hiddenFrom(settingsRaw);
     const cached = (cachedTex && cachedTex !== KV_READ_ERROR && typeof cachedTex === 'object') ? cachedTex : null;
     const send = (tex, stale) => {
       // Only let the CDN cache fresh results; a stale fallback should be retried soon.
@@ -1252,7 +1296,7 @@ module.exports = async function handler(req, res) {
         skin: httpsUrl(tex.skin) || null, cape: httpsUrl(tex.cape) || null, slim: !!tex.slim,
         name: tex.name,
         history: Array.isArray(history) ? history.map(h => ({ ...h, url: httpsUrl(h.url) })) : [],
-        role: role || null, beta: !!beta, vip: !!vip, xmas26: !!xmas26, stale: !!stale,
+        role: role || null, beta: !!beta && !hid.beta, vip: !!vip && !hid.vip, xmas26: !!xmas26 && !hid.xmas26, stale: !!stale,
       });
     };
 
@@ -1278,7 +1322,7 @@ module.exports = async function handler(req, res) {
       profile.properties.find(p => p.name === 'textures');
 
     if (!texProp || !texProp.value) {
-      return res.status(200).json({ skin: null, cape: null, slim: false, name: profile.name, history: Array.isArray(history) ? history : [], role: role || null, beta: !!beta, vip: !!vip, xmas26: !!xmas26 });
+      return res.status(200).json({ skin: null, cape: null, slim: false, name: profile.name, history: Array.isArray(history) ? history : [], role: role || null, beta: !!beta && !hid.beta, vip: !!vip && !hid.vip, xmas26: !!xmas26 && !hid.xmas26 });
     }
 
     const payload  = JSON.parse(Buffer.from(texProp.value, 'base64').toString('utf8'));

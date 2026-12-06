@@ -1042,7 +1042,11 @@ function loadFollowStatus(cleanUuid) {
   _currentProfileUuid = cleanUuid;
   var clerkUserId = window.Clerk && window.Clerk.user ? window.Clerk.user.id : null;
   var url = '/api/follow?action=status&targetUuid=' + encodeURIComponent(cleanUuid);
-  if (clerkUserId) url += '&clerkUserId=' + encodeURIComponent(clerkUserId);
+  if (clerkUserId) {
+    url += '&clerkUserId=' + encodeURIComponent(clerkUserId);
+    var _am = localStorage.getItem('cs-active-mc:' + clerkUserId);   // the Minecraft account they have selected
+    if (_am) url += '&mcUuid=' + encodeURIComponent(_am);
+  }
   fetch(url)
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d) {

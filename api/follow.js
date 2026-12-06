@@ -19,10 +19,12 @@
 // GET /api/follow?action=mark-seen              (Authorization token required)
 //   Marks all notifications as seen. Returns: { ok: true }
 //
-// KV keys:
-//   following:{clerkUserId}                     ZSET  score=ts, member=targetUuid
-//   followers:{targetUuid}                      ZSET  score=ts, member=clerkUserId
-//   follower-display:{targetUuid}:{clerkUserId} STRING JSON {name, mcUuid}
+// KV keys (a follow belongs to the follower's MINECRAFT ACCOUNT, so each account a login has claimed keeps its own list):
+//   following-mc:{followerMcUuid}               ZSET  score=ts, member=targetUuid
+//   followers:{targetUuid}                      ZSET  score=ts, member=followerMcUuid  (older entries: clerkUserId)
+//   follower-display:{targetUuid}:{member}      STRING JSON {name, mcUuid}
+//   following:{clerkUserId}                     OLD per-login list, moved onto the accounts once by migrateFollows()
+//   follow-migrated:{clerkUserId}               '1' once that move is done
 //   notifs:{clerkUserId}                        ZSET  score=ts, member=JSON notif (last 50)
 //   notifs-seen:{clerkUserId}                   STRING last-seen timestamp
 
@@ -42,6 +44,49 @@ async function kvPipeline(url, token, commands) {
   } catch {
     return commands.map(() => null);
   }
+}
+
+const HEX32 = /^[0-9a-f]{32}$/;
+
+// Moves a login's OLD follow list (one list per login, shared by every account they claimed) onto the
+// individual Minecraft accounts, using the account that was active when each follow was made.
+// Runs at most once per login; harmless if run twice.
+async function ensureMigrated(url, token, clerkId) {
+  if (!clerkId) return;
+  const [done] = await kvPipeline(url, token, [['GET', `follow-migrated:${clerkId}`]]);
+  if (done) return;
+  const [raw, userMcRaw] = await kvPipeline(url, token, [
+    ['ZRANGE', `following:${clerkId}`, '0', '-1', 'WITHSCORES'],
+    ['GET', `user-minecraft:${clerkId}`],
+  ]);
+  let accounts = [];
+  try { const p = userMcRaw ? JSON.parse(userMcRaw) : []; accounts = Array.isArray(p) ? p : [p]; } catch {}
+  const first = accounts[0] && accounts[0].minecraftUuid ? String(accounts[0].minecraftUuid).replace(/-/g, '').toLowerCase() : '';
+  const list = [];
+  if (Array.isArray(raw)) for (let i = 0; i + 1 < raw.length; i += 2) list.push({ t: String(raw[i]), ts: String(raw[i + 1]) });
+  if (list.length && !first) return;               // nothing to attach the old list to yet: try again later
+  if (list.length) {
+    const displays = await kvPipeline(url, token, list.map(x => ['GET', `follower-display:${x.t}:${clerkId}`]));
+    const cmds = [];
+    list.forEach((x, i) => {
+      let info = null;
+      try { info = displays[i] ? JSON.parse(displays[i]) : null; } catch {}
+      const m = info && HEX32.test(String(info.mcUuid || '')) ? String(info.mcUuid) : first;
+      const acc = accounts.find(a => String(a.minecraftUuid || '').replace(/-/g, '').toLowerCase() === m);
+      const name = (info && info.name) || (acc && acc.minecraftName) || 'Unknown';
+      cmds.push(
+        ['ZADD', `following-mc:${m}`, x.ts, x.t],
+        ['ZREM', `followers:${x.t}`, clerkId],
+        ['ZADD', `followers:${x.t}`, x.ts, m],
+        ['SET',  `follower-display:${x.t}:${m}`, JSON.stringify({ name, mcUuid: m })],
+        ['DEL',  `follower-display:${x.t}:${clerkId}`],
+      );
+    });
+    cmds.push(['DEL', `following:${clerkId}`]);
+    const res = await kvPipeline(url, token, cmds);
+    if (!Array.isArray(res) || res[res.length - 1] === null) return;   // the write failed: leave the old list alone and retry next time
+  }
+  await kvPipeline(url, token, [['SET', `follow-migrated:${clerkId}`, '1']]);
 }
 
 module.exports = async function handler(req, res) {
@@ -97,8 +142,9 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'self_follow', message: 'You cannot follow yourself.' });
     }
 
+    await ensureMigrated(url, token, clerkUserId);
     const [score] = await kvPipeline(url, token, [
-      ['ZSCORE', `following:${clerkUserId}`, cleanTarget],
+      ['ZSCORE', `following-mc:${resolvedMcUuid}`, cleanTarget],
     ]);
     const isFollowing = score !== null;
     const now = Date.now();
@@ -106,17 +152,17 @@ module.exports = async function handler(req, res) {
     if (isFollowing) {
       // Unfollow
       await kvPipeline(url, token, [
-        ['ZREM', `following:${clerkUserId}`, cleanTarget],
-        ['ZREM', `followers:${cleanTarget}`, clerkUserId],
-        ['DEL',  `follower-display:${cleanTarget}:${clerkUserId}`],
+        ['ZREM', `following-mc:${resolvedMcUuid}`, cleanTarget],
+        ['ZREM', `followers:${cleanTarget}`, resolvedMcUuid],
+        ['DEL',  `follower-display:${cleanTarget}:${resolvedMcUuid}`],
       ]);
     } else {
       // Follow
       const displayInfo = JSON.stringify({ name: mcName, mcUuid: resolvedMcUuid });
       await kvPipeline(url, token, [
-        ['ZADD', `following:${clerkUserId}`, String(now), cleanTarget],
-        ['ZADD', `followers:${cleanTarget}`, String(now), clerkUserId],
-        ['SET',  `follower-display:${cleanTarget}:${clerkUserId}`, displayInfo],
+        ['ZADD', `following-mc:${resolvedMcUuid}`, String(now), cleanTarget],
+        ['ZADD', `followers:${cleanTarget}`, String(now), resolvedMcUuid],
+        ['SET',  `follower-display:${cleanTarget}:${resolvedMcUuid}`, displayInfo],
       ]);
 
       // Create notification for profile owner (fire-and-forget, don't block response)
@@ -160,26 +206,35 @@ module.exports = async function handler(req, res) {
     const cleanTarget = targetUuid.replace(/-/g, '').toLowerCase();
     if (!url || !token) return res.status(200).json({ following: false, followersCount: 0, followingCount: 0 });
 
-    const commands = [
+    const [followersRaw, claimRaw] = await kvPipeline(url, token, [
       ['ZCARD', `followers:${cleanTarget}`],
       ['GET',   `claimed:${cleanTarget}`],
-    ];
-    if (clerkUserId) commands.push(['ZSCORE', `following:${clerkUserId}`, cleanTarget]);
+    ]);
+    const followersCount = parseInt(followersRaw) || 0;
 
-    const results  = await kvPipeline(url, token, commands);
-    const followersCount = parseInt(results[0]) || 0;
-    const claimRaw       = results[1];
-    const isFollowing    = clerkUserId ? results[2] !== null : false;
+    // Is the VIEWER'S active Minecraft account following this profile? (?mcUuid= is the account they have selected)
+    let isFollowing = false;
+    if (clerkUserId) {
+      await ensureMigrated(url, token, clerkUserId);
+      const [userMcRaw] = await kvPipeline(url, token, [['GET', `user-minecraft:${clerkUserId}`]]);
+      let accounts = [];
+      try { const p = userMcRaw ? JSON.parse(userMcRaw) : []; accounts = Array.isArray(p) ? p : [p]; } catch {}
+      const want = String(req.query.mcUuid || '').replace(/-/g, '').toLowerCase();
+      const acc = accounts.find(a => String(a.minecraftUuid || '').replace(/-/g, '').toLowerCase() === want) || accounts[0];
+      if (acc && acc.minecraftUuid) {
+        const [s] = await kvPipeline(url, token, [['ZSCORE', `following-mc:${String(acc.minecraftUuid).replace(/-/g, '').toLowerCase()}`, cleanTarget]]);
+        isFollowing = s !== null;
+      }
+    }
 
-    // Get following count for the profile owner
+    // How many accounts THIS profile's account follows
     let followingCount = 0;
     if (claimRaw) {
       try {
         const claim = JSON.parse(claimRaw);
         if (claim && claim.clerkUserId) {
-          const [fCount] = await kvPipeline(url, token, [
-            ['ZCARD', `following:${claim.clerkUserId}`],
-          ]);
+          await ensureMigrated(url, token, claim.clerkUserId);
+          const [fCount] = await kvPipeline(url, token, [['ZCARD', `following-mc:${cleanTarget}`]]);
           followingCount = parseInt(fCount) || 0;
         }
       } catch {}
@@ -202,9 +257,10 @@ module.exports = async function handler(req, res) {
     try { clerkUserId = ownerClaimRaw ? JSON.parse(ownerClaimRaw).clerkUserId : null; } catch {}
     if (!clerkUserId) return res.status(200).json({ following: [] });
 
+    await ensureMigrated(url, token, clerkUserId);
     const limit = Math.min(parseInt(req.query.limit) || 50, 100);
     const [uuids] = await kvPipeline(url, token, [
-      ['ZREVRANGE', `following:${clerkUserId}`, '0', String(limit - 1)],
+      ['ZREVRANGE', `following-mc:${cleanProfile}`, '0', String(limit - 1)],
     ]);
     if (!Array.isArray(uuids) || !uuids.length) return res.status(200).json({ following: [] });
 

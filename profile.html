@@ -174,7 +174,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.75rem 1re
 
 /* CAPES STRIP */
 .capes-section{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--bdr)}
-.capes-section-hdr{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.8rem;display:flex;align-items:center;gap:.4rem}
+.capes-section-hdr{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.8rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
 .capes-section-hdr span{letter-spacing:0}
 .capes-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-start}
 .cape-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad2);padding:.8rem .65rem .7rem;display:flex;flex-direction:column;align-items:center;gap:.45rem;width:110px;height:152px;text-align:center;transition:border-color .2s,background .2s,transform .15s}
@@ -409,7 +409,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:2rem 1rem;m
 
       <!-- CAPES STRIP — always visible below tabs -->
       <div class="capes-section" id="capesSection">
-        <div class="capes-section-hdr">🎭 Capes<span id="capeCount" style="letter-spacing:0;margin-left:.3em">(0)</span><span style="letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted);font-size:.72rem;margin-left:.75rem">Hover a cape to preview it on the model</span></div>
+        <div class="capes-section-hdr">🎭 Capes<span id="capeCount" style="letter-spacing:0;margin-left:.3em">(0)</span><span style="letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted);font-size:.72rem;margin-left:.75rem">Hover a cape to preview it on the model</span><button type="button" id="capeSheetBtn" class="btn btn-o btn-sm" style="margin-left:auto;text-transform:none;letter-spacing:0" title="Download one picture of this player wearing every cape listed here" onclick="downloadCapeSheet()">🖼 Download cape sheet</button></div>
         <div class="capes-row" id="capesRow">
           <div style="color:var(--muted);font-size:.84rem;padding:.25rem 0">Loading…</div>
         </div>
@@ -1283,6 +1283,77 @@ function fetchPlayerData(uuid, canonName){
 // transiently. Previously any non-200 was swallowed and the 3D viewer stayed on
 // whatever default skin it started with. Now we retry with backoff, and only fall
 // back to a third-party skin render once the retries are exhausted.
+// ── CAPE SHEET ────────────────────────────────────────────────────────────────
+// One PNG: the player's skin from behind, wearing each cape shown on their profile, on white.
+// Drawn in the visitor's browser with a hidden copy of the 3D viewer, so it costs the server nothing.
+function _sheetRows(n){            // how many models per row, e.g. 5 -> [2,3], 4 -> [2,2], 7 -> [2,2,3]
+  var per=3, r=Math.ceil(n/per), base=Math.floor(n/r), extra=n-base*r, sizes=[];
+  for(var i=0;i<r;i++)sizes.push(base+(i>=r-extra?1:0));
+  return sizes;
+}
+async function downloadCapeSheet(){
+  var btn=document.getElementById('capeSheetBtn'), st=window._capeSheet;
+  if(!btn||btn.disabled)return;
+  if(!st||!window.skinview3d){alert('The player is still loading. Please try again in a moment.');return;}
+  var label=btn.textContent, viewer=null;
+  btn.disabled=true; btn.textContent='Making image…';
+  try{
+    var pu=document.getElementById('pUser'), name=(pu&&(pu.dataset.playerName||pu.textContent))||'Player';
+    var capes=st.capes.length?st.capes:[{url:null,name:''}];
+    var CW=540, CH=700, VH=620, PAD=50, TOP=170, BOT=120, sizes=_sheetRows(capes.length);
+    var cols=Math.max.apply(null,sizes), W=Math.max(cols*CW,900)+PAD*2, H=TOP+sizes.length*CH+BOT;
+    var out=document.createElement('canvas'); out.width=W; out.height=H;
+    var ctx=out.getContext('2d');
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    ctx.fillStyle='#111827'; ctx.font='800 68px "Segoe UI",system-ui,sans-serif';
+    ctx.fillText(name,W/2,100,W-PAD*2);
+    ctx.fillStyle='#6b7280'; ctx.font='500 30px "Segoe UI",system-ui,sans-serif';
+    ctx.fillText(st.capes.length?(st.capes.length+(st.capes.length===1?' cape':' capes')+' on CapeSearch'):'No capes on CapeSearch yet',W/2,148);
+
+    var cv=document.createElement('canvas');
+    viewer=new skinview3d.SkinViewer({canvas:cv,width:CW,height:VH,preserveDrawingBuffer:true});
+    viewer.pixelRatio=1;                    // exact pixel size, whatever the screen's density is
+    viewer.animation=null; viewer.autoRotate=false;
+    viewer.zoom=0.95;
+    await viewer.loadSkin(st.skin,{model:st.slim?'slim':'default'});
+    viewer.playerObject.rotation.y=Math.PI-0.55;   // from behind, turned a little so the cape has depth
+
+    var idx=0;
+    for(var r=0;r<sizes.length;r++){
+      var x0=(W-sizes[r]*CW)/2;
+      for(var c=0;c<sizes[r];c++){
+        var cp=capes[idx++];
+        try{
+          if(cp.url)await viewer.loadCape(cp.url,{backEquipment:'cape'}); else viewer.resetCape();
+        }catch(e){ viewer.resetCape(); }
+        viewer.render();
+        var cx=x0+c*CW, cy=TOP+r*CH;
+        ctx.drawImage(cv,cx,cy,CW,VH);
+        if(cp.name){ctx.fillStyle='#374151'; ctx.font='600 28px "Segoe UI",system-ui,sans-serif'; ctx.fillText(cp.name,cx+CW/2,cy+CH-6,CW-20);}
+      }
+    }
+    ctx.fillStyle='#16a34a'; ctx.font='800 36px "Segoe UI",system-ui,sans-serif';
+    ctx.fillText('capesearch.net',W/2,H-52);
+    ctx.fillStyle='#9ca3af'; ctx.font='500 22px "Segoe UI",system-ui,sans-serif';
+    ctx.fillText('Minecraft cape checker',W/2,H-20);
+
+    var blob=await new Promise(function(res){out.toBlob(res,'image/png');});
+    if(!blob)throw new Error('no image');
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=name.replace(/[^A-Za-z0-9_-]/g,'')+'-capes.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  }catch(e){
+    console.error('cape sheet failed',e);
+    alert('Sorry, the image could not be made. Please try again.');
+  }finally{
+    try{if(viewer)viewer.dispose();}catch(e){}
+    btn.disabled=false; btn.textContent=label;
+  }
+}
+
 // ── CAPE HOVER PREVIEW ────────────────────────────────────────────────────────
 // Hovering a cape card puts that cape on the 3D model (as a cape or, in elytra mode, as wings).
 // The model itself never moves: no turning, no camera change. The last hovered cape deliberately
@@ -1457,6 +1528,23 @@ function fetchTextures(uuid,attempt){
         }
       }
 
+      // Everything the "Download cape sheet" button needs: the skin plus every cape shown above (current one first)
+      window._capeSheet={
+        skin:data.skin||('https://minotar.net/skin/'+uuid.replace(/-/g,'')),
+        slim:!!data.slim,
+        capes:(function(){
+          var out=[],seen={};
+          function add(u){
+            if(!u||seen[capeKey(u)])return;
+            seen[capeKey(u)]=true;
+            var hash=capeKey(u), d=CAPE_HASH_DATA[hash]||{};
+            out.push({url:String(u).replace(/^http:/,'https:'),name:d.name||''});
+          }
+          add(currentCape);
+          history.forEach(function(h){add(h.url);});
+          return out;
+        })()
+      };
       var capeCount=Object.keys(seenUrls).length;
       document.getElementById('capeCount').textContent='('+capeCount+')';
       document.getElementById('capesRow').innerHTML=cards||

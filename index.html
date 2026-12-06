@@ -738,7 +738,7 @@ document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click'
     '<div class="hstat"><div class="v">'+(total/1e6).toFixed(1)+'<span>M</span></div><div class="l">Capes owned</div></div>'+
     (newest?'<div class="hstat"><div class="v">'+(EMOJIS[newest.id]||'✨')+' '+newest.name.replace(/ Cape$/,'')+'</div><div class="l">Newest cape</div></div>':'');
   var chips=document.getElementById('chips');
-  ['C0smik','Dream','Notch','jeb_'].forEach(function(n){
+  ['C0smik','Notch','jeb_'].forEach(function(n){
     chips.insertAdjacentHTML('beforeend','<a class="chip" href="'+profileUrl(n)+'"><img src="'+avN(n)+'" alt=""/>'+n+'</a>');
   });
   var nc=capeById(NEW_CAPE.id), el=document.getElementById('newcape');

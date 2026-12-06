@@ -495,7 +495,7 @@ async function loadPlayer(side, nameOrUuid) {
     var skinUrl  = prof.skin  || null;
     var slim     = prof.slim  || false;
     var histData = Array.isArray(prof.history) ? prof.history : [];
-    var roleData = { role: prof.role || null, vip: !!prof.vip, beta: !!prof.beta };
+    var roleData = { role: prof.role || null, vip: !!prof.vip, beta: !!prof.beta, xmas26: !!prof.xmas26 };
     // Use canonical name from Mojang profile if available
     if (prof.name) name = prof.name;
 
@@ -584,6 +584,7 @@ function renderCard(side) {
   else if (p.roleData.role === 'admin') badges += '<span class="badge bb">🛡 Admin</span>';
   if (p.roleData.vip)  badges += '<span class="badge bg">💎 VIP</span>';
   if (p.roleData.beta) badges += '<span class="badge bv">🧪 Beta</span>';
+  if (p.roleData.xmas26) badges += '<span class="badge" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fca5a5">🎄2026</span>';
 
   // Current cape
   var capeHtml = '<span style="color:var(--muted);font-size:.85rem">No cape equipped</span>';

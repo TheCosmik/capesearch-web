@@ -198,6 +198,12 @@ async function getVip(cleanUuid) {
   return stored === '1';
 }
 
+// Returns true if the given UUID holds the 🎄2026 Christmas badge ('1' = has it, 'x' = an admin took it away).
+async function getXmas(cleanUuid) {
+  const [stored] = await kvPipeline([['GET', `badge-xmas26:${cleanUuid}`]]);
+  return stored === '1';
+}
+
 // Returns true if ANY Minecraft account linked to clerkUserId has owner role.
 async function isOwnerByClerkId(clerkUserId) {
   const [raw] = await kvPipeline([['GET', `user-minecraft:${clerkUserId}`]]);
@@ -439,52 +445,7 @@ async function handleHead(req, res) {
   }
 }
 
-// Holiday themes that admins can switch on (must match THEMES in /holiday.js)
-const HOLIDAY_THEMES = ['christmas'];
-
-// Holiday schedules repeat every year. KV 'site-holiday-cfg' = { christmas: { mode, start, end } }
-//   mode 'auto' → on only between start and end (MM-DD, may wrap past New Year, e.g. 12-15 → 01-05)
-//   mode 'on'   → always on, mode 'off' → always off (manual overrides)
-// A theme with no entry falls back to the older 'site-holiday' key (manual on).
-// "Today" is read in this time zone so the switch happens at the same midnight for everyone.
-const HOLIDAY_TZ = 'America/New_York';
-const MD_RE = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-const MD_MAX = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-function validMD(s) { const m = MD_RE.exec(s); return !!m && Number(m[2]) <= MD_MAX[Number(m[1]) - 1]; }
-function todayMD(now) {
-  try {
-    const p = new Intl.DateTimeFormat('en-CA', { timeZone: HOLIDAY_TZ, month: '2-digit', day: '2-digit' }).formatToParts(now || new Date());
-    return p.find(x => x.type === 'month').value + '-' + p.find(x => x.type === 'day').value;
-  } catch { const d = now || new Date(); return String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
-}
-function inWindow(today, start, end) {
-  if (!validMD(start) || !validMD(end)) return false;
-  return start <= end ? (today >= start && today <= end) : (today >= start || today <= end);
-}
-function parseHolidayCfg(raw) {
-  let cfg = raw;
-  if (typeof raw === 'string') { try { cfg = JSON.parse(raw); } catch { cfg = null; } }
-  const out = {};
-  if (cfg && typeof cfg === 'object') for (const t of HOLIDAY_THEMES) {
-    const c = cfg[t];
-    if (!c || typeof c !== 'object') continue;
-    out[t] = {
-      mode: ['auto', 'on', 'off'].includes(c.mode) ? c.mode : 'auto',
-      start: validMD(c.start) ? c.start : '',
-      end: validMD(c.end) ? c.end : '',
-    };
-  }
-  return out;
-}
-function activeHoliday(cfg, legacy, now) {
-  const today = todayMD(now);
-  for (const t of HOLIDAY_THEMES) {
-    const c = cfg[t];
-    if (c) { if (c.mode === 'on' || (c.mode === 'auto' && inWindow(today, c.start, c.end))) return t; }
-    else if (legacy === t) return t;
-  }
-  return null;
-}
+const { HOLIDAY_THEMES, validMD, todayMD, parseHolidayCfg, activeHoliday } = require('../lib/holiday');
 
 // ── Main handler ──────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
@@ -683,6 +644,25 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+  // ── Give / take the 🎄2026 Christmas badge (admin or owner) ──────────────
+  // POST /api/player-textures?action=set-xmas26   Body: { targetUuid, on: true|false }
+  // Taking it away stores 'x' (not a delete) so the automatic award never hands it back to that player.
+  if (req.method === 'POST' && req.query.action === 'set-xmas26') {
+    const { targetUuid, on } = req.body || {};
+    const clerkUserId = await authUser(req);
+    if (!clerkUserId) return res.status(401).json({ error: 'Please sign in.' });
+    if (!targetUuid) return res.status(400).json({ error: 'missing fields' });
+    if (!(await isAdminOrOwnerByClerkId(clerkUserId))) return res.status(403).json({ error: 'Admin access required' });
+    const targetClean = String(targetUuid).replace(/-/g, '').toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(targetClean)) return res.status(400).json({ error: 'invalid uuid' });
+    await kvPipeline([['SET', `badge-xmas26:${targetClean}`, on ? '1' : 'x']]);
+    const actorX = await resolveActor(clerkUserId);
+    const [tnameX] = await kvPipeline([['GET', `pname:${targetClean}`]]);
+    await auditLog(actorX.name, actorX.uuid, on ? 'xmas26.grant' : 'xmas26.remove', tnameX || targetClean, targetClean, on ? 'Granted 🎄2026 badge' : 'Removed 🎄2026 badge');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({ ok: true });
+  }
+
   // ── Set beta tester status (owner only) ──────────────────────────────────
   // POST /api/player-textures?action=set-beta
   // Body: { clerkUserId, targetUuid, beta: true|false }
@@ -755,18 +735,21 @@ module.exports = async function handler(req, res) {
       ...uuids.map(u => ['GET', `role:${u.uuid}`]),
       ...uuids.map(u => ['GET', `role-beta:${u.uuid}`]),
       ...uuids.map(u => ['GET', `perk-vip:${u.uuid}`]),
+      ...uuids.map(u => ['GET', `badge-xmas26:${u.uuid}`]),
     ];
     const allResults = await kvPipeline(allCmds);
     const names = allResults.slice(0, uuids.length);
     const roles = allResults.slice(uuids.length, uuids.length * 2);
     const betas = allResults.slice(uuids.length * 2, uuids.length * 3);
-    const vips  = allResults.slice(uuids.length * 3);
+    const vips  = allResults.slice(uuids.length * 3, uuids.length * 4);
+    const xmases = allResults.slice(uuids.length * 4);
     const profiles = uuids.map((u, i) => ({
       uuid:      u.uuid,
       name:      names[i] || u.uuid.slice(0, 8),
       role:      u.uuid === OWNER_UUID ? 'owner' : (roles[i] || null),
       beta:      betas[i] === '1',
       vip:       vips[i] === '1',
+      xmas26:    xmases[i] === '1',
       claimedAt: u.ts,
     }));
     res.setHeader('Cache-Control', 'no-store');
@@ -824,17 +807,19 @@ module.exports = async function handler(req, res) {
         cmds.push(['GET', `role:${u}`]);
         cmds.push(['GET', `role-beta:${u}`]);
         cmds.push(['GET', `perk-vip:${u}`]);
+        cmds.push(['GET', `badge-xmas26:${u}`]);
       });
       const results = await kvPipeline(cmds);
       const roleMap = {};
       uniqueAuthorUuids.forEach((u, i) => {
-        const base = i * 3;
+        const base = i * 4;
         let role = results[base];
         if (u === OWNER_UUID) role = 'owner';
         roleMap[u] = {
           authorRole: (role && role !== KV_READ_ERROR) ? role : null,
           authorBeta: results[base + 1] === '1',
           authorVip:  results[base + 2] === '1',
+          authorXmas: results[base + 3] === '1',
         };
       });
       comments.forEach(c => {
@@ -842,6 +827,7 @@ module.exports = async function handler(req, res) {
         c.authorRole = r.authorRole || null;
         c.authorBeta = !!r.authorBeta;
         c.authorVip  = !!r.authorVip;
+        c.authorXmas = !!r.authorXmas;
       });
     }
     res.setHeader('Cache-Control', 'no-store');
@@ -1232,11 +1218,12 @@ module.exports = async function handler(req, res) {
     kvPipeline([['ZADD', 'tracked:players', 'NX', 0, cleanUuid]]).catch(() => {});
 
     // Fetch KV history + role + cached textures first (cheap); Mojang only if needed.
-    const [history, role, beta, vip, cachedTex] = await Promise.all([
+    const [history, role, beta, vip, xmas26, cachedTex] = await Promise.all([
       getCapeHistory(uuid),
       getRole(cleanUuid),
       getBeta(cleanUuid),
       getVip(cleanUuid),
+      getXmas(cleanUuid),
       kvGet(`tex:${cleanUuid}`),
     ]);
     const cached = (cachedTex && cachedTex !== KV_READ_ERROR && typeof cachedTex === 'object') ? cachedTex : null;
@@ -1247,7 +1234,7 @@ module.exports = async function handler(req, res) {
         skin: httpsUrl(tex.skin) || null, cape: httpsUrl(tex.cape) || null, slim: !!tex.slim,
         name: tex.name,
         history: Array.isArray(history) ? history.map(h => ({ ...h, url: httpsUrl(h.url) })) : [],
-        role: role || null, beta: !!beta, vip: !!vip, stale: !!stale,
+        role: role || null, beta: !!beta, vip: !!vip, xmas26: !!xmas26, stale: !!stale,
       });
     };
 
@@ -1273,7 +1260,7 @@ module.exports = async function handler(req, res) {
       profile.properties.find(p => p.name === 'textures');
 
     if (!texProp || !texProp.value) {
-      return res.status(200).json({ skin: null, cape: null, slim: false, name: profile.name, history: Array.isArray(history) ? history : [], role: role || null, beta: !!beta, vip: !!vip });
+      return res.status(200).json({ skin: null, cape: null, slim: false, name: profile.name, history: Array.isArray(history) ? history : [], role: role || null, beta: !!beta, vip: !!vip, xmas26: !!xmas26 });
     }
 
     const payload  = JSON.parse(Buffer.from(texProp.value, 'base64').toString('utf8'));

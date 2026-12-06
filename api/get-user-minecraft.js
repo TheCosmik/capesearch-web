@@ -2,9 +2,16 @@
 //
 // GET /api/get-user-minecraft   (Authorization: Bearer <Clerk session token>)
 // Returns: { linked: false }
-//       or { linked: true, minecraftUuid, minecraftName }
+//       or { linked: true, accounts: [{ minecraftUuid, minecraftName, ... }] }
+//
+// Every page calls this once for a signed-in visitor, so it is also where the 🎄2026 Christmas badge is
+// handed out: while the Christmas theme is on (and it is 2026), any signed-in visit earns the badge.
+//   badge-xmas26-user:{clerkId} = '1'  → this account has earned it (works even before they claim a profile)
+//   badge-xmas26:{uuid}         = '1' has it · 'x' an admin took it away (never re-awarded)
+// Awards use SET … NX so they never overwrite an admin's removal.
 
 const { authUser, unauthorized } = require('../lib/auth');
+const { xmasBadgeOpen } = require('../lib/holiday');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -18,22 +25,49 @@ module.exports = async function handler(req, res) {
   const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
   if (!url || !token) return res.status(200).json({ linked: false });
 
-  try {
+  async function pipeline(cmds) {
     const r = await fetch(`${url}/pipeline`, {
       method:  'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body:    JSON.stringify([['GET', `user-minecraft:${clerkUserId}`]]),
+      body:    JSON.stringify(cmds),
       signal:  AbortSignal.timeout(5000),
     });
-    if (!r.ok) return res.status(200).json({ linked: false });
+    if (!r.ok) return null;
+    const data = await r.json();
+    return Array.isArray(data) ? data.map(d => (d ? d.result : null)) : null;
+  }
 
-    const data   = await r.json();
-    const stored = Array.isArray(data) && data[0] ? data[0].result : null;
-    if (!stored)  return res.status(200).json({ linked: false });
+  try {
+    const first = await pipeline([
+      ['GET', `user-minecraft:${clerkUserId}`],
+      ['GET', 'site-holiday'],
+      ['GET', 'site-holiday-cfg'],
+      ['GET', `badge-xmas26-user:${clerkUserId}`],
+    ]);
+    if (!first) return res.status(200).json({ linked: false });
+    const [stored, holLegacy, holCfg, earned] = first;
 
-    const parsed = JSON.parse(stored);
-    // Normalise legacy single-object format to array
-    const accounts = Array.isArray(parsed) ? parsed : [parsed];
+    let accounts = [];
+    if (stored) {
+      try { const parsed = JSON.parse(stored); accounts = Array.isArray(parsed) ? parsed : [parsed]; } catch { accounts = []; }
+    }
+
+    // 🎄2026 badge. Never lets a failure here break the page.
+    try {
+      const open = xmasBadgeOpen(holLegacy, holCfg);
+      if (open || earned === '1') {
+        const cmds = [];
+        if (open && earned !== '1') cmds.push(['SET', `badge-xmas26-user:${clerkUserId}`, '1', 'NX']);
+        // Already earned (maybe before they claimed a profile): carry it onto every linked account
+        for (const a of accounts) {
+          const u = String(a && a.minecraftUuid || '').replace(/-/g, '').toLowerCase();
+          if (/^[0-9a-f]{32}$/.test(u)) cmds.push(['SET', `badge-xmas26:${u}`, '1', 'NX']);
+        }
+        if (cmds.length) await pipeline(cmds);
+      }
+    } catch {}
+
+    if (!accounts.length) return res.status(200).json({ linked: false });
     res.setHeader('Cache-Control', 'private, no-store'); // per-user data: never shared by a CDN
     return res.status(200).json({ linked: true, accounts });
   } catch {

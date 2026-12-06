@@ -257,6 +257,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
         <option value="admin">🛡 Admin</option>
         <option value="beta">🧪 Beta Tester</option>
         <option value="vip">💎 VIP</option>
+        <option value="xmas">🎄 2026 Badge</option>
         <option value="none">No Role</option>
       </select>
       <span class="results-count" id="resultsCount"></span>
@@ -318,6 +319,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
               <option value="item">🎒 Items</option>
               <option value="role">🛡 Roles</option>
               <option value="vip">💎 VIP</option>
+              <option value="xmas">🎄 2026 Badge</option>
               <option value="beta">🧪 Beta</option>
               <option value="report">🚩 Reports</option>
               <option value="holiday">🎉 Holidays</option>
@@ -447,12 +449,14 @@ function updateStats() {
   var admins = _allProfiles.filter(function(p){ return p.role === 'admin'; }).length;
   var betas  = _allProfiles.filter(function(p){ return p.beta; }).length;
   var vips   = _allProfiles.filter(function(p){ return p.vip; }).length;
+  var xmases = _allProfiles.filter(function(p){ return p.xmas26; }).length;
   document.getElementById('statsRow').innerHTML =
     statCard('👥', 'Claimed Profiles', total) +
     statCard('👑', 'Owners', owners) +
     statCard('🛡', 'Admins', admins) +
     statCard('🧪', 'Beta Testers', betas) +
-    statCard('💎', 'VIP Members', vips);
+    statCard('💎', 'VIP Members', vips) +
+    statCard('🎄', '2026 Badges', xmases);
 }
 
 function loadPanel(profiles) {
@@ -482,12 +486,13 @@ function fmtDate(ts) {
   return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function roleBadge(role, beta, vip) {
+function roleBadge(role, beta, vip, xmas) {
   var html = '';
   if (role === 'owner') html += '<span class="badge by">👑 Owner</span>';
   else if (role === 'admin') html += '<span class="badge bb">🛡 Admin</span>';
   if (beta) html += (html ? ' ' : '') + '<span class="badge bv">🧪 Beta</span>';
   if (vip)  html += (html ? ' ' : '') + '<span class="badge bg">💎 VIP</span>';
+  if (xmas) html += (html ? ' ' : '') + '<span class="badge" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fca5a5">🎄2026</span>';
   return html || '<span style="color:var(--muted);font-size:.8rem">—</span>';
 }
 
@@ -498,9 +503,10 @@ function _filteredProfiles() {
   return _allProfiles.filter(function(p) {
     var matchSearch = !q || (p.name||'').toLowerCase().includes(q) || p.uuid.includes(q);
     var matchRole   = !role ||
-      (role === 'none' ? !p.role && !p.beta && !p.vip :
+      (role === 'none' ? !p.role && !p.beta && !p.vip && !p.xmas26 :
        role === 'beta' ? !!p.beta :
        role === 'vip'  ? !!p.vip  :
+       role === 'xmas' ? !!p.xmas26 :
        p.role === role);
     return matchSearch && matchRole;
   });
@@ -606,10 +612,16 @@ function renderTable(filtered) {
       '💎' + (p.vip ? ' ✓' : '') +
     '</button>';
 
+    var xmasBtn = '<button class="btn btn-sm ' + (p.xmas26 ? 'btn-p' : 'btn-o') + ' xmas-btn" ' +
+      'data-uuid="' + p.uuid + '" data-xmas="' + (p.xmas26 ? '1' : '0') + '" ' +
+      'onclick="toggleXmas(this)" title="' + (p.xmas26 ? 'Remove 🎄2026 badge' : 'Give 🎄2026 badge') + '">' +
+      '🎄' + (p.xmas26 ? ' ✓' : '') +
+    '</button>';
+
     var roleSelector = isOwner
       ? '<div style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap">' +
           '<span class="badge by" style="font-size:.68rem">👑 Owner</span>' +
-          betaBtn + vipBtn +
+          betaBtn + vipBtn + xmasBtn +
         '</div>'
       : '<div style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap">' +
           '<select class="role-sel" data-uuid="' + p.uuid + '" onchange="onRoleChange(this)">' +
@@ -617,7 +629,7 @@ function renderTable(filtered) {
             '<option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>🛡 Admin</option>' +
           '</select>' +
           '<button class="btn btn-sm btn-p" data-uuid="' + p.uuid + '" onclick="saveRole(this)" style="display:none">Save</button>' +
-          betaBtn + vipBtn +
+          betaBtn + vipBtn + xmasBtn +
         '</div>';
 
     return '<tr data-name="' + (p.name||'').toLowerCase() + '" data-uuid="' + p.uuid + '" data-role="' + (p.role||'') + '" data-beta="' + (p.beta ? '1' : '') + '" data-vip="' + (p.vip ? '1' : '') + '">' +
@@ -627,7 +639,7 @@ function renderTable(filtered) {
         '<span title="' + shortUuid + '">' + dispUuid + '</span>' +
         ' <button class="btn btn-sm btn-o" onclick="copyUuid(\'' + p.uuid + '\',this)" style="padding:.15rem .45rem;font-size:.7rem">📋</button>' +
       '</td>' +
-      '<td>' + roleBadge(p.role, p.beta, p.vip) + '</td>' +
+      '<td>' + roleBadge(p.role, p.beta, p.vip, p.xmas26) + '</td>' +
       '<td style="font-size:.78rem;color:var(--txt2)">' + fmtDate(p.claimedAt) + '</td>' +
       (_isOwner ? '<td>' + roleSelector + '</td>' : '') +
       (_isOwner ? '<td><button class="btn btn-o btn-sm" onclick="openInvModal(\'' + p.uuid + '\',\'' + escR(p.name||p.uuid.slice(0,8)) + '\')" title="View inventory">🎒</button></td>' : '') +
@@ -665,7 +677,7 @@ function saveRole(btn) {
 
       // Update the current-role badge cell (pass both role and beta)
       var cells = row.querySelectorAll('td');
-      if (cells[3]) cells[3].innerHTML = roleBadge(newRole || null, p ? p.beta : false, p ? p.vip : false);
+      if (cells[3]) cells[3].innerHTML = roleBadge(newRole || null, p ? p.beta : false, p ? p.vip : false, p ? p.xmas26 : false);
 
       btn.style.display = 'none';
       btn.textContent = 'Save';
@@ -731,7 +743,7 @@ function toggleBeta(btn) {
 
       // Update the current-role badge cell
       var cells = row.querySelectorAll('td');
-      if (cells[3]) cells[3].innerHTML = roleBadge(p ? p.role : null, newBeta, p ? p.vip : false);
+      if (cells[3]) cells[3].innerHTML = roleBadge(p ? p.role : null, newBeta, p ? p.vip : false, p ? p.xmas26 : false);
 
       // Refresh stats
       updateStats();
@@ -779,7 +791,7 @@ function toggleVip(btn) {
       btn.disabled     = false;
 
       var cells = row.querySelectorAll('td');
-      if (cells[3]) cells[3].innerHTML = roleBadge(p ? p.role : null, p ? p.beta : false, newVip);
+      if (cells[3]) cells[3].innerHTML = roleBadge(p ? p.role : null, p ? p.beta : false, newVip, p ? p.xmas26 : false);
 
       updateStats();
       showToast(newVip ? '✅ VIP granted.' : '✅ VIP removed.');
@@ -794,6 +806,37 @@ function toggleVip(btn) {
     btn.textContent = '💎' + (isVip ? ' ✓' : '');
     btn.disabled = false;
   });
+}
+
+// ── 🎄2026 badge toggle ─────────────────────────────────────────────────────────
+// Everyone signed in while Christmas is on gets this automatically; this button gives it to or takes it from one player.
+function toggleXmas(btn) {
+  var uuid = btn.dataset.uuid, had = btn.dataset.xmas === '1', now = !had, row = btn.closest('tr');
+  btn.disabled = true; btn.textContent = '…';
+  fetch('/api/player-textures?action=set-xmas26', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ targetUuid: uuid, on: now }),
+  })
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(d) {
+    if (d && d.ok) {
+      var p = _allProfiles.find(function(x){ return x.uuid === uuid; });
+      if (p) p.xmas26 = now;
+      btn.dataset.xmas = now ? '1' : '0';
+      btn.textContent = '🎄' + (now ? ' ✓' : '');
+      btn.className = 'btn btn-sm ' + (now ? 'btn-p' : 'btn-o') + ' xmas-btn';
+      btn.title = now ? 'Remove 🎄2026 badge' : 'Give 🎄2026 badge';
+      btn.disabled = false;
+      var cells = row.querySelectorAll('td');
+      if (cells[3]) cells[3].innerHTML = roleBadge(p ? p.role : null, p ? p.beta : false, p ? p.vip : false, now);
+      updateStats();
+      showToast(now ? '🎄 2026 badge given.' : '✅ 2026 badge removed. It will not be handed back to them automatically.');
+    } else {
+      showToast('❌ Failed to update the badge.');
+      btn.textContent = '🎄' + (had ? ' ✓' : ''); btn.disabled = false;
+    }
+  })
+  .catch(function() { showToast('❌ Network error.'); btn.textContent = '🎄' + (had ? ' ✓' : ''); btn.disabled = false; });
 }
 
 // ── Holidays ──────────────────────────────────────────────────────────────────
@@ -1190,6 +1233,8 @@ var AUDIT_ACTION_META = {
   'role.remove':           { label:'Role Removed',            color:'var(--muted)', cat:'role' },
   'vip.grant':             { label:'VIP Granted',             color:'#a78bfa',       cat:'vip'  },
   'vip.remove':            { label:'VIP Removed',             color:'var(--muted)', cat:'vip'  },
+  'xmas26.grant':          { label:'🎄2026 Badge Given',       color:'#f87171',       cat:'xmas' },
+  'xmas26.remove':         { label:'🎄2026 Badge Removed',     color:'var(--muted)', cat:'xmas' },
   'beta.grant':            { label:'Beta Granted',            color:'var(--yellow)', cat:'beta' },
   'beta.remove':           { label:'Beta Removed',            color:'var(--muted)', cat:'beta' },
   'report.dismiss':        { label:'Report Dismissed',        color:'var(--txt2)',  cat:'report'},

@@ -1394,6 +1394,9 @@ function fetchTextures(uuid,attempt){
       if(data.beta&&pUser&&!pUser.querySelector('.beta-badge')){
         pUser.innerHTML+='<span class="beta-badge" style="display:inline-flex;align-items:center;padding:.12rem .45rem;border-radius:999px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;vertical-align:middle;margin-left:.35rem;background:rgba(167,139,250,.15);color:#a78bfa">🧪 Beta Tester</span>';
       }
+      if(data.xmas26&&pUser&&!pUser.querySelector('.xmas-badge')){
+        pUser.innerHTML+='<span class="xmas-badge" title="Limited edition: signed in during Christmas 2026" style="display:inline-flex;align-items:center;padding:.12rem .5rem;border-radius:999px;font-size:.65rem;font-weight:700;letter-spacing:.02em;vertical-align:middle;margin-left:.35rem;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fca5a5">🎄2026</span>';
+      }
       if(data.vip&&pUser&&!pUser.querySelector('.vip-badge')){
         pUser.innerHTML+='<span class="vip-badge" style="display:inline-flex;align-items:center;padding:.12rem .45rem;border-radius:999px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;vertical-align:middle;margin-left:.35rem;background:rgba(74,222,128,.15);color:var(--green)">💎 VIP</span>';
       }
@@ -1501,12 +1504,13 @@ function loadComments(cleanUuid){
     .catch(function(){});
 }
 
-function commentRoleBadge(role,beta,vip){
+function commentRoleBadge(role,beta,vip,xmas){
   var html='';
   if(role==='owner') html+='<span class="badge by" style="font-size:.6rem;padding:.1rem .35rem">👑 Owner</span>';
   else if(role==='admin') html+='<span class="badge bb" style="font-size:.6rem;padding:.1rem .35rem">🛡 Admin</span>';
   if(beta) html+='<span class="badge bv" style="font-size:.6rem;padding:.1rem .35rem;background:rgba(167,139,250,.15);color:#a78bfa">🧪 Beta</span>';
   if(vip)  html+='<span class="badge bg" style="font-size:.6rem;padding:.1rem .35rem">💎 VIP</span>';
+  if(xmas) html+='<span class="badge" style="font-size:.6rem;padding:.1rem .35rem;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fca5a5">🎄2026</span>';
   return html;
 }
 
@@ -1530,7 +1534,7 @@ function _renderComments(comments,isOwner,currentUserId){
       '<div class="comment-body">'+
         '<span style="display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-bottom:.2rem">'+
           '<a class="comment-author" href="profile.html?name='+encodeURIComponent(c.authorName)+'" style="color:var(--txt);text-decoration:none;margin-bottom:0" onmouseover="this.style.color=\'var(--green)\'" onmouseout="this.style.color=\'var(--txt)\'">'+escHtml(c.authorName)+'</a>'+
-          commentRoleBadge(c.authorRole,c.authorBeta,c.authorVip)+
+          commentRoleBadge(c.authorRole,c.authorBeta,c.authorVip,c.authorXmas)+
         '</span>'+
         '<div class="comment-text">'+escHtml(c.text)+'</div>'+
         '<div class="comment-meta">'+

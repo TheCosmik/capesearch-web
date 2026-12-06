@@ -237,7 +237,7 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
     <div class="tbl-card" id="sec-holidays" style="margin-bottom:1.25rem">
       <div class="tbl-head">
         <span class="tbl-title">🎉 Holidays</span>
-        <span style="font-size:.75rem;color:var(--muted)">Decorates every page of the site · one theme at a time · visitors see changes within about a minute</span>
+        <span style="font-size:.75rem;color:var(--muted)">Decorates every page of the site · set yearly dates and it turns on and off by itself · changes reach visitors within about a minute · dates use US Eastern time</span>
       </div>
       <div id="holidayList" style="padding:1rem 1.1rem;display:grid;gap:.75rem">
         <div style="color:var(--muted);font-size:.85rem">Loading…</div>
@@ -797,29 +797,64 @@ function toggleVip(btn) {
 }
 
 // ── Holidays ──────────────────────────────────────────────────────────────────
-// Themes live in /holiday.js; the server only stores which one is on (HOLIDAY_THEMES in player-textures.js).
+// Themes live in /holiday.js. The server stores each holiday's mode (Auto / Always on / Always off) and its
+// yearly start + end date (MM-DD); in Auto the site switches the theme on and off by itself every year.
 var HOLIDAYS = [
-  { id:'christmas', emoji:'🎄', name:'Christmas',
+  { id:'christmas', emoji:'🎄', name:'Christmas', defStart:'12-01', defEnd:'12-31',
     desc:'Twinkling lights under the menu bar, falling snow (visitors can switch it off), snowbanks on page headers, snow on cards and a "Happy Holidays" greeting on the home page.' },
 ];
-var _holidayCurrent = null;
+var _holCfg = {}, _holLegacy = null, _holActive = null, _holToday = '';
+var _MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function holMD(s) { var m = /^(\d\d)-(\d\d)$/.exec(s || ''); return m ? _MONTHS[+m[1]-1] + ' ' + (+m[2]) : ''; }
+function holInWindow(t, st, en) { return !st || !en ? false : (st <= en ? (t >= st && t <= en) : (t >= st || t <= en)); }
+function holModeOf(h) { var c = _holCfg[h.id]; return c ? c.mode : (_holLegacy === h.id ? 'on' : 'off'); }
+function holSelects(prefix, md) {
+  var m = /^(\d\d)-(\d\d)$/.exec(md || ''), mm = m ? +m[1] : 0, dd = m ? +m[2] : 0, o = '';
+  var mo = '<option value="">Month</option>' + _MONTHS.map(function(n, i){ return '<option value="' + (i+1) + '"' + (mm === i+1 ? ' selected' : '') + '>' + n + '</option>'; }).join('');
+  var dy = '<option value="">Day</option>'; for (var d = 1; d <= 31; d++) dy += '<option value="' + d + '"' + (dd === d ? ' selected' : '') + '>' + d + '</option>';
+  var st = 'background:var(--bg3,var(--bg));color:var(--txt);border:1px solid var(--bdr);border-radius:8px;padding:.4rem .5rem;font:inherit;font-size:.82rem';
+  return '<select id="' + prefix + 'm" style="' + st + '">' + mo + '</select> <select id="' + prefix + 'd" style="' + st + '">' + dy + '</select>';
+}
 
 function renderHolidays() {
   var el = document.getElementById('holidayList');
   if (!el) return;
   el.innerHTML = HOLIDAYS.map(function(h) {
-    var on = _holidayCurrent === h.id;
-    return '<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--bg2);border:1px solid ' + (on ? 'rgba(248,113,113,.45)' : 'var(--bdr)') + ';border-radius:var(--rad2);padding:.9rem 1rem">' +
-      '<div style="font-size:1.8rem;line-height:1">' + h.emoji + '</div>' +
-      '<div style="flex:1;min-width:220px">' +
-        '<div style="font-weight:700;font-size:.92rem;margin-bottom:.15rem">' + h.name + '</div>' +
-        '<div style="font-size:.78rem;color:var(--txt2);line-height:1.5">' + h.desc + '</div>' +
-      '</div>' +
-      '<div style="display:flex;align-items:center;gap:.6rem;flex-shrink:0">' +
-        '<span style="font-size:.82rem;font-weight:700;color:' + (on ? 'var(--green)' : 'var(--red)') + '">' + (on ? '🟢 On' : '🔴 Off') + '</span>' +
+    var c = _holCfg[h.id] || { mode: holModeOf(h), start: '', end: '' };
+    var mode = holModeOf(h), on = _holActive === h.id;
+    var st = c.start || h.defStart, en = c.end || h.defEnd;
+    var hasDates = !!(c.start && c.end);
+    var why = !on ? '' : (mode === 'on' ? ' · always on' : ' · scheduled');
+    var next = '';
+    if (mode === 'auto') {
+      if (!hasDates) next = '⚠️ Pick start and end dates below and press Save dates, or it will never turn on.';
+      else next = on ? 'Turns off automatically after ' + holMD(c.end) + ', then comes back every ' + holMD(c.start) + '.'
+                     : 'Turns on automatically ' + holMD(c.start) + ' and off after ' + holMD(c.end) + ', every year.';
+    } else if (hasDates) {
+      next = 'Dates saved (' + holMD(c.start) + ' – ' + holMD(c.end) + ') but ignored while set to ' + (mode === 'on' ? 'Always on' : 'Always off') + '. Pick Auto to use them.';
+    }
+    function seg(m, label) {
+      var act = mode === m;
+      return '<button class="btn ' + (act ? 'btn-p' : 'btn-o') + ' btn-sm" style="min-width:104px" onclick="setHolidayMode(\'' + h.id + '\',\'' + m + '\',this)">' + label + '</button>';
+    }
+    return '<div style="background:var(--bg2);border:1px solid ' + (on ? 'rgba(248,113,113,.45)' : 'var(--bdr)') + ';border-radius:var(--rad2);padding:.9rem 1rem;display:grid;gap:.8rem">' +
+      '<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">' +
+        '<div style="font-size:1.8rem;line-height:1">' + h.emoji + '</div>' +
+        '<div style="flex:1;min-width:220px">' +
+          '<div style="font-weight:700;font-size:.92rem;margin-bottom:.15rem">' + h.name + ' <span style="font-size:.8rem;font-weight:700;color:' + (on ? 'var(--green)' : 'var(--red)') + '">' + (on ? '🟢 On now' + why : '🔴 Off now') + '</span></div>' +
+          '<div style="font-size:.78rem;color:var(--txt2);line-height:1.5">' + h.desc + '</div>' +
+        '</div>' +
         '<a class="btn btn-o btn-sm" href="index.html?holiday=' + h.id + '" target="_blank" rel="noopener" title="See it on the home page without switching it on for everyone">👁 Preview</a>' +
-        '<button class="btn ' + (on ? 'btn-o' : 'btn-p') + '" style="min-width:96px" onclick="setHoliday(' + (on ? 'null' : '\'' + h.id + '\'') + ', this)">' + (on ? 'Turn Off' : 'Turn On') + '</button>' +
       '</div>' +
+      '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' + seg('auto', '📅 Auto (by date)') + seg('on', '🟢 Always on') + seg('off', '🔴 Always off') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.82rem;color:var(--txt2)">' +
+        '<span>Every year from</span>' + holSelects('hol-' + h.id + '-s', st) +
+        '<span>to</span>' + holSelects('hol-' + h.id + '-e', en) +
+        '<button class="btn btn-p btn-sm" onclick="saveHolidayDates(\'' + h.id + '\',this)">Save dates</button>' +
+        (hasDates ? '<button class="btn btn-o btn-sm" onclick="clearHolidayDates(\'' + h.id + '\',this)">Remove dates</button>' : '') +
+      '</div>' +
+      (next ? '<div style="font-size:.78rem;color:var(--muted);line-height:1.5">' + next + '</div>' : '') +
     '</div>';
   }).join('');
 }
@@ -827,34 +862,50 @@ function renderHolidays() {
 async function loadHolidays() {
   try {
     var r = await fetch('/api/player-textures?action=get-holiday&fresh=' + Date.now());
-    if (r.ok) { var d = await r.json(); _holidayCurrent = d.theme || null; }
+    if (r.ok) { var d = await r.json(); _holActive = d.theme || null; _holCfg = d.schedule || {}; _holLegacy = d.legacyOn || null; _holToday = d.today || ''; }
   } catch {}
   renderHolidays();
 }
 
-async function setHoliday(theme, btn) {
-  var h = HOLIDAYS.find(function(x){ return x.id === (theme || _holidayCurrent); });
-  var label = h ? h.name : 'Holiday theme';
+function holReadDate(prefix) {
+  var m = document.getElementById(prefix + 'm').value, d = document.getElementById(prefix + 'd').value;
+  if (!m || !d) return '';
+  return String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+
+async function postHolidaySchedule(body, okMsg, btn) {
   if (btn) { btn.disabled = true; btn.textContent = '…'; }
   try {
-    var r = await fetch('/api/player-textures?action=set-holiday', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ theme: theme }),
+    var r = await fetch('/api/player-textures?action=set-holiday-schedule', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
     if (r.ok) {
       var d = await r.json();
-      _holidayCurrent = d.theme || null;
-      try { if (_holidayCurrent) localStorage.setItem('cs-holiday', _holidayCurrent); else localStorage.removeItem('cs-holiday'); } catch (e) {}
-      showToast(_holidayCurrent ? '🎉 ' + label + ' is now on across the site.' : '✅ ' + label + ' turned off.');
+      _holCfg = d.schedule || {}; _holLegacy = null; _holActive = d.theme || null;
+      try { if (_holActive) localStorage.setItem('cs-holiday', _holActive); else localStorage.removeItem('cs-holiday'); } catch (e) {}
+      if (window.CapeSearchHoliday) window.CapeSearchHoliday.apply(_holActive);
+      showToast(okMsg);
       loadAuditLog();
     } else {
-      showToast(r.status === 403 ? '❌ Admins and owners only.' : '❌ Could not change the holiday theme.');
+      var e = {}; try { e = await r.json(); } catch {}
+      showToast(r.status === 403 ? '❌ Admins and owners only.' : '❌ ' + (e.error || 'Could not save the holiday settings.'));
     }
-  } catch {
-    showToast('❌ Network error.');
-  }
+  } catch { showToast('❌ Network error.'); }
   renderHolidays();
+}
+
+function setHolidayMode(id, mode, btn) {
+  var msg = mode === 'auto' ? '📅 Auto mode: it follows the dates below every year.' : mode === 'on' ? '🎉 Switched on until you change it.' : '✅ Switched off until you change it.';
+  postHolidaySchedule({ theme: id, mode: mode }, msg, btn);
+}
+function saveHolidayDates(id, btn) {
+  var s = holReadDate('hol-' + id + '-s'), e = holReadDate('hol-' + id + '-e');
+  if (!s || !e) { showToast('❌ Pick a month and day for both the start and the end.'); return; }
+  postHolidaySchedule({ theme: id, start: s, end: e }, '📅 Saved: ' + holMD(s) + ' – ' + holMD(e) + ', every year.', btn);
+}
+function clearHolidayDates(id, btn) {
+  if (!confirm('Remove the saved dates? It will no longer turn on by itself.')) return;
+  postHolidaySchedule({ theme: id, start: '', end: '' }, '🗑 Dates removed.', btn);
 }
 
 // ── Beta enrollment controls ──────────────────────────────────────────────────
@@ -1149,6 +1200,7 @@ var AUDIT_ACTION_META = {
   'accounts.migrate':      { label:'Accounts Re-linked',      color:'var(--blue)',   cat:'claim'},
   'holiday.on':            { label:'Holiday Theme On',        color:'#f87171',       cat:'holiday'},
   'holiday.off':           { label:'Holiday Theme Off',       color:'var(--muted)', cat:'holiday'},
+  'holiday.schedule':      { label:'Holiday Schedule Changed', color:'#fbbf24',      cat:'holiday'},
 };
 
 var _auditAllEntries = [];

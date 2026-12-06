@@ -11,7 +11,7 @@
   window.__csAuthFetch = true;
   var realFetch = window.fetch.bind(window);
 
-  var AUTH_ACTIONS = /^(unclaim|set-role|set-vip|set-beta|set-beta-enrollment|list-claimed|set-settings|post-comment|delete-comment|toggle-comments|submit-report|get-reports|dismiss-report|get-dismissed-reports|get-audit-log|grant-item|revoke-item|equip-inventory|set-holiday)$/;
+  var AUTH_ACTIONS = /^(unclaim|set-role|set-vip|set-beta|set-beta-enrollment|list-claimed|set-settings|post-comment|delete-comment|toggle-comments|submit-report|get-reports|dismiss-report|get-dismissed-reports|get-audit-log|grant-item|revoke-item|equip-inventory|set-holiday|set-holiday-schedule)$/;
 
   function needsToken(rawUrl) {
     var u;

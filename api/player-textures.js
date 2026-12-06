@@ -442,6 +442,50 @@ async function handleHead(req, res) {
 // Holiday themes that admins can switch on (must match THEMES in /holiday.js)
 const HOLIDAY_THEMES = ['christmas'];
 
+// Holiday schedules repeat every year. KV 'site-holiday-cfg' = { christmas: { mode, start, end } }
+//   mode 'auto' → on only between start and end (MM-DD, may wrap past New Year, e.g. 12-15 → 01-05)
+//   mode 'on'   → always on, mode 'off' → always off (manual overrides)
+// A theme with no entry falls back to the older 'site-holiday' key (manual on).
+// "Today" is read in this time zone so the switch happens at the same midnight for everyone.
+const HOLIDAY_TZ = 'America/New_York';
+const MD_RE = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const MD_MAX = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function validMD(s) { const m = MD_RE.exec(s); return !!m && Number(m[2]) <= MD_MAX[Number(m[1]) - 1]; }
+function todayMD(now) {
+  try {
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: HOLIDAY_TZ, month: '2-digit', day: '2-digit' }).formatToParts(now || new Date());
+    return p.find(x => x.type === 'month').value + '-' + p.find(x => x.type === 'day').value;
+  } catch { const d = now || new Date(); return String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+}
+function inWindow(today, start, end) {
+  if (!validMD(start) || !validMD(end)) return false;
+  return start <= end ? (today >= start && today <= end) : (today >= start || today <= end);
+}
+function parseHolidayCfg(raw) {
+  let cfg = raw;
+  if (typeof raw === 'string') { try { cfg = JSON.parse(raw); } catch { cfg = null; } }
+  const out = {};
+  if (cfg && typeof cfg === 'object') for (const t of HOLIDAY_THEMES) {
+    const c = cfg[t];
+    if (!c || typeof c !== 'object') continue;
+    out[t] = {
+      mode: ['auto', 'on', 'off'].includes(c.mode) ? c.mode : 'auto',
+      start: validMD(c.start) ? c.start : '',
+      end: validMD(c.end) ? c.end : '',
+    };
+  }
+  return out;
+}
+function activeHoliday(cfg, legacy, now) {
+  const today = todayMD(now);
+  for (const t of HOLIDAY_THEMES) {
+    const c = cfg[t];
+    if (c) { if (c.mode === 'on' || (c.mode === 'auto' && inWindow(today, c.start, c.end))) return t; }
+    else if (legacy === t) return t;
+  }
+  return null;
+}
+
 // ── Main handler ──────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -456,11 +500,49 @@ module.exports = async function handler(req, res) {
   // GET  ?action=get-holiday  → { theme }   public; holiday.js on every page reads it
   // POST ?action=set-holiday  { theme: 'christmas' | null }   admins + owners only
   if (req.method === 'GET' && req.query.action === 'get-holiday') {
-    const [stored] = await kvPipeline([['GET', 'site-holiday']]);
-    const theme = HOLIDAY_THEMES.includes(stored) ? stored : null;
-    // Short CDN cache: a change reaches every visitor within about a minute
+    const [stored, rawCfg] = await kvPipeline([['GET', 'site-holiday'], ['GET', 'site-holiday-cfg']]);
+    const cfg = parseHolidayCfg(rawCfg);
+    const theme = activeHoliday(cfg, stored);
+    // Short CDN cache: a change (or a scheduled start/end) reaches every visitor within about a minute
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=30');
-    return res.status(200).json({ theme });
+    return res.status(200).json({ theme, schedule: cfg, legacyOn: HOLIDAY_THEMES.includes(stored) ? stored : null, today: todayMD() });
+  }
+  // POST ?action=set-holiday-schedule { theme, mode?: 'auto'|'on'|'off', start?: 'MM-DD', end?: 'MM-DD' }   admins + owners only
+  if (req.method === 'POST' && req.query.action === 'set-holiday-schedule') {
+    const clerkUserId = await authUser(req);
+    if (!clerkUserId) return res.status(401).json({ error: 'Please sign in.' });
+    if (!(await isAdminOrOwnerByClerkId(clerkUserId))) return res.status(403).json({ error: 'Admin access required' });
+    const body = req.body || {};
+    const theme = String(body.theme || '');
+    if (!HOLIDAY_THEMES.includes(theme)) return res.status(400).json({ error: 'Unknown theme' });
+    const [stored, rawCfg] = await kvPipeline([['GET', 'site-holiday'], ['GET', 'site-holiday-cfg']]);
+    const cfg = parseHolidayCfg(rawCfg);
+    // An older plain "on" counts as mode 'on' until the first schedule save
+    const prev = cfg[theme] || { mode: stored === theme ? 'on' : 'off', start: '', end: '' };
+    const next = { ...prev };
+    if (body.mode !== undefined) {
+      if (!['auto', 'on', 'off'].includes(body.mode)) return res.status(400).json({ error: 'Bad mode' });
+      next.mode = body.mode;
+    }
+    if (body.start !== undefined || body.end !== undefined) {
+      const s = body.start == null ? '' : String(body.start), e = body.end == null ? '' : String(body.end);
+      if ((s && !validMD(s)) || (e && !validMD(e))) return res.status(400).json({ error: 'Dates must be MM-DD' });
+      if (!!s !== !!e) return res.status(400).json({ error: 'Set both a start and an end date, or clear both' });
+      next.start = s; next.end = e;
+    }
+    cfg[theme] = next;
+    const cmds = [['SET', 'site-holiday-cfg', JSON.stringify(cfg)]];
+    if (stored === theme) cmds.push(['DEL', 'site-holiday']); // the new setting replaces the older plain "on"
+    await kvPipeline(cmds);
+    const actor = await resolveActor(clerkUserId);
+    const changedMode = next.mode !== prev.mode;
+    const changedDates = next.start !== prev.start || next.end !== prev.end;
+    if (changedMode && next.mode !== 'auto') await auditLog(actor.name, actor.uuid, next.mode === 'on' ? 'holiday.on' : 'holiday.off', '', '', theme);
+    if ((changedMode && next.mode === 'auto') || changedDates) {
+      await auditLog(actor.name, actor.uuid, 'holiday.schedule', '', '', theme + ' ' + next.mode + (next.start ? ' ' + next.start + ' to ' + next.end + ' yearly' : ' (no dates)'));
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({ ok: true, theme: activeHoliday(cfg, null), schedule: cfg });
   }
   if (req.method === 'POST' && req.query.action === 'set-holiday') {
     const clerkUserId = await authUser(req); // verified from the Authorization token, never from the body
@@ -470,7 +552,8 @@ module.exports = async function handler(req, res) {
     const theme = raw == null || raw === '' ? null : String(raw);
     if (theme !== null && !HOLIDAY_THEMES.includes(theme)) return res.status(400).json({ error: 'Unknown theme' });
     const [prev] = await kvPipeline([['GET', 'site-holiday']]);
-    await kvPipeline(theme ? [['SET', 'site-holiday', theme]] : [['DEL', 'site-holiday']]);
+    // Simple on/off (older call): also clears any saved schedule so the two settings can't disagree
+    await kvPipeline(theme ? [['SET', 'site-holiday', theme], ['DEL', 'site-holiday-cfg']] : [['DEL', 'site-holiday'], ['DEL', 'site-holiday-cfg']]);
     if ((prev || null) !== theme) {
       const actor = await resolveActor(clerkUserId);
       await auditLog(actor.name, actor.uuid, theme ? 'holiday.on' : 'holiday.off', '', '', theme || prev || '');

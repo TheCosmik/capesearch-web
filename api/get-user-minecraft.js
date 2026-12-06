@@ -43,9 +43,10 @@ module.exports = async function handler(req, res) {
       ['GET', 'site-holiday'],
       ['GET', 'site-holiday-cfg'],
       ['GET', `badge-xmas26-user:${clerkUserId}`],
+      ['GET', 'badge-xmas26-off'],
     ]);
     if (!first) return res.status(200).json({ linked: false });
-    const [stored, holLegacy, holCfg, earned] = first;
+    const [stored, holLegacy, holCfg, earned, badgeOff] = first;
 
     let accounts = [];
     if (stored) {
@@ -54,7 +55,8 @@ module.exports = async function handler(req, res) {
 
     // 🎄2026 badge. Never lets a failure here break the page.
     try {
-      const open = xmasBadgeOpen(holLegacy, holCfg);
+      // Admin master switch: when off, nobody NEW earns it (people who already earned it still get it on their accounts)
+      const open = badgeOff !== '1' && xmasBadgeOpen(holLegacy, holCfg);
       if (open || earned === '1') {
         const cmds = [];
         if (open && earned !== '1') cmds.push(['SET', `badge-xmas26-user:${clerkUserId}`, '1', 'NX']);

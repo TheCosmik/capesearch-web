@@ -445,7 +445,7 @@ async function handleHead(req, res) {
   }
 }
 
-const { HOLIDAY_THEMES, validMD, todayMD, parseHolidayCfg, activeHoliday } = require('../lib/holiday');
+const { HOLIDAY_THEMES, validMD, todayMD, parseHolidayCfg, activeHoliday, xmasBadgeOpen } = require('../lib/holiday');
 
 // ── Main handler ──────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
@@ -461,12 +461,30 @@ module.exports = async function handler(req, res) {
   // GET  ?action=get-holiday  → { theme }   public; holiday.js on every page reads it
   // POST ?action=set-holiday  { theme: 'christmas' | null }   admins + owners only
   if (req.method === 'GET' && req.query.action === 'get-holiday') {
-    const [stored, rawCfg] = await kvPipeline([['GET', 'site-holiday'], ['GET', 'site-holiday-cfg']]);
+    const [stored, rawCfg, badgeOff] = await kvPipeline([['GET', 'site-holiday'], ['GET', 'site-holiday-cfg'], ['GET', 'badge-xmas26-off']]);
     const cfg = parseHolidayCfg(rawCfg);
     const theme = activeHoliday(cfg, stored);
     // Short CDN cache: a change (or a scheduled start/end) reaches every visitor within about a minute
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=30');
-    return res.status(200).json({ theme, schedule: cfg, legacyOn: HOLIDAY_THEMES.includes(stored) ? stored : null, today: todayMD() });
+    return res.status(200).json({ theme, schedule: cfg, legacyOn: HOLIDAY_THEMES.includes(stored) ? stored : null, today: todayMD(),
+      // 🎄2026 badge: enabled = admin switch, awarding = enabled AND Christmas is on right now (and it is 2026)
+      xmasBadge: { enabled: badgeOff !== '1', awarding: badgeOff !== '1' && xmasBadgeOpen(stored, rawCfg) } });
+  }
+  // POST ?action=set-xmas26-awarding { enabled: true|false }   admins + owners only
+  // The master switch for handing out the 🎄2026 badge automatically (badges already given are untouched).
+  if (req.method === 'POST' && req.query.action === 'set-xmas26-awarding') {
+    const clerkUserId = await authUser(req);
+    if (!clerkUserId) return res.status(401).json({ error: 'Please sign in.' });
+    if (!(await isAdminOrOwnerByClerkId(clerkUserId))) return res.status(403).json({ error: 'Admin access required' });
+    const enabled = !!(req.body || {}).enabled;
+    const [prevOff] = await kvPipeline([['GET', 'badge-xmas26-off']]);
+    await kvPipeline(enabled ? [['DEL', 'badge-xmas26-off']] : [['SET', 'badge-xmas26-off', '1']]);
+    if ((prevOff !== '1') !== enabled) {
+      const actor = await resolveActor(clerkUserId);
+      await auditLog(actor.name, actor.uuid, 'xmas26.awarding', '', '', enabled ? 'Automatic 🎄2026 badge turned on' : 'Automatic 🎄2026 badge turned off');
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({ ok: true, enabled });
   }
   // POST ?action=set-holiday-schedule { theme, mode?: 'auto'|'on'|'off', start?: 'MM-DD', end?: 'MM-DD' }   admins + owners only
   if (req.method === 'POST' && req.query.action === 'set-holiday-schedule') {

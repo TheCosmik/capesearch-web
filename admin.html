@@ -233,6 +233,18 @@ footer{background:var(--bg2);border-top:1px solid var(--bdr);padding:1.25rem 1re
       </div>
     </div>
 
+    <!-- 🎄2026 badge master switch (admins + owners) -->
+    <div id="xmasBadgeSection" style="background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad2);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:240px">
+        <div style="font-weight:700;font-size:.875rem;margin-bottom:.2rem">🎄 2026 Badge Auto-Award</div>
+        <div style="font-size:.78rem;color:var(--txt2);line-height:1.5">When on, anyone signed in on any page while the Christmas theme is on gets the 🎄2026 badge automatically (2026 only). Turning it off stops new awards; badges already given stay. Give or take it for one player with the 🎄 button in the profiles table.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;flex-shrink:0">
+        <span id="xmasBadgeStatus" style="font-size:.82rem;font-weight:700;color:var(--muted)">Checking…</span>
+        <button id="xmasBadgeToggle" onclick="toggleXmasAwarding()" class="btn btn-o" style="min-width:100px">…</button>
+      </div>
+    </div>
+
     <!-- Holidays: site-wide seasonal themes (admins + owners) -->
     <div class="tbl-card" id="sec-holidays" style="margin-bottom:1.25rem">
       <div class="tbl-head">
@@ -905,9 +917,34 @@ function renderHolidays() {
 async function loadHolidays() {
   try {
     var r = await fetch('/api/player-textures?action=get-holiday&fresh=' + Date.now());
-    if (r.ok) { var d = await r.json(); _holActive = d.theme || null; _holCfg = d.schedule || {}; _holLegacy = d.legacyOn || null; _holToday = d.today || ''; }
+    if (r.ok) { var d = await r.json(); _holActive = d.theme || null; _holCfg = d.schedule || {}; _holLegacy = d.legacyOn || null; _holToday = d.today || ''; _xmasBadge = d.xmasBadge || null; }
   } catch {}
   renderHolidays();
+  renderXmasBadge();
+}
+
+var _xmasBadge = null;
+function renderXmasBadge() {
+  var st = document.getElementById('xmasBadgeStatus'), bt = document.getElementById('xmasBadgeToggle');
+  if (!st || !bt) return;
+  if (!_xmasBadge) { st.textContent = 'Unavailable'; st.style.color = 'var(--muted)'; bt.textContent = '…'; bt.disabled = true; return; }
+  var en = !!_xmasBadge.enabled;
+  st.textContent = !en ? '🔴 Off' : _xmasBadge.awarding ? '🟢 On · giving it out now' : '🟡 On · waiting for Christmas';
+  st.style.color = !en ? 'var(--red)' : _xmasBadge.awarding ? 'var(--green)' : '#fbbf24';
+  bt.textContent = en ? 'Turn Off' : 'Turn On';
+  bt.className = 'btn ' + (en ? 'btn-o' : 'btn-p');
+  bt.disabled = false;
+}
+async function toggleXmasAwarding() {
+  if (!_xmasBadge) return;
+  var want = !_xmasBadge.enabled, bt = document.getElementById('xmasBadgeToggle');
+  bt.disabled = true; bt.textContent = '…';
+  try {
+    var r = await fetch('/api/player-textures?action=set-xmas26-awarding', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: want }) });
+    if (r.ok) { showToast(want ? '🎄 Automatic 2026 badge turned on.' : '✅ Automatic 2026 badge turned off. Badges already given stay.'); loadAuditLog(); }
+    else showToast(r.status === 403 ? '❌ Admins and owners only.' : '❌ Could not change the badge setting.');
+  } catch { showToast('❌ Network error.'); }
+  loadHolidays();
 }
 
 function holReadDate(prefix) {
@@ -1234,6 +1271,7 @@ var AUDIT_ACTION_META = {
   'vip.grant':             { label:'VIP Granted',             color:'#a78bfa',       cat:'vip'  },
   'vip.remove':            { label:'VIP Removed',             color:'var(--muted)', cat:'vip'  },
   'xmas26.grant':          { label:'🎄2026 Badge Given',       color:'#f87171',       cat:'xmas' },
+  'xmas26.awarding':       { label:'🎄2026 Auto-Award Switch', color:'#f87171',       cat:'xmas' },
   'xmas26.remove':         { label:'🎄2026 Badge Removed',     color:'var(--muted)', cat:'xmas' },
   'beta.grant':            { label:'Beta Granted',            color:'var(--yellow)', cat:'beta' },
   'beta.remove':           { label:'Beta Removed',            color:'var(--muted)', cat:'beta' },

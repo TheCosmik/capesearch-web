@@ -162,12 +162,12 @@ async function _toggleBell() {
     + '<div style="padding:1.5rem 1rem;text-align:center;color:#64748b;font-size:.85rem">Loading…</div>';
 
   try {
-    var r = await fetch('/api/follow?action=notifications&clerkUserId=' + encodeURIComponent(userId));
+    var r = await fetch('/api/follow?action=notifications&clerkUserId=' + encodeURIComponent(userId) + _mcParam(userId));
     if (r.ok) {
       var d = await r.json();
       _renderBellDrop(drop, d.notifications || []);
-      // Mark all as seen
-      fetch('/api/follow?action=mark-seen&clerkUserId=' + encodeURIComponent(userId)).catch(function(){});
+      // Mark all as seen (for the selected Minecraft account)
+      fetch('/api/follow?action=mark-seen&clerkUserId=' + encodeURIComponent(userId) + _mcParam(userId)).catch(function(){});
       _updateBellBadge(0);
     }
   } catch {
@@ -177,9 +177,19 @@ async function _toggleBell() {
   }
 }
 
+// Notifications belong to the selected Minecraft account: send which one (the server falls back to the first)
+function _mcParam(userId) {
+  var a = ''; try { a = localStorage.getItem(_activeKey(userId)) || ''; } catch (e) {}
+  return a ? '&mcUuid=' + encodeURIComponent(a) : '';
+}
+// switching accounts in the menu swaps the bell's inbox too
+window.addEventListener('cs-active-changed', function () {
+  if (window.Clerk && window.Clerk.user) _loadNotifCount(window.Clerk.user.id);
+});
+
 async function _loadNotifCount(userId) {
   try {
-    var r = await fetch('/api/follow?action=notifications&clerkUserId=' + encodeURIComponent(userId));
+    var r = await fetch('/api/follow?action=notifications&clerkUserId=' + encodeURIComponent(userId) + _mcParam(userId));
     if (!r.ok) return;
     var d = await r.json();
     _updateBellBadge(d.unseenCount || 0);

@@ -64,7 +64,7 @@ async function notifyItemReceived(cleanUuid, itemName, fromName) {
   try {
     const [claimRaw] = await kvPipeline([['GET', `claimed:${cleanUuid}`]]);
     const owner = claimRaw && claimRaw !== KV_READ_ERROR ? (JSON.parse(claimRaw) || {}).clerkUserId : null;
-    if (!owner) return;
+    if (!owner) return;           // nobody has claimed this account yet
     const now = Date.now();
     const notif = JSON.stringify({
       type: 'item_received',
@@ -74,8 +74,8 @@ async function notifyItemReceived(cleanUuid, itemName, fromName) {
       ts: now,
     });
     await kvPipeline([
-      ['ZADD', `notifs:${owner}`, String(now), notif],
-      ['ZREMRANGEBYRANK', `notifs:${owner}`, '0', '-51'], // keep last 50
+      ['ZADD', `notifs-mc:${cleanUuid}`, String(now), notif],
+      ['ZREMRANGEBYRANK', `notifs-mc:${cleanUuid}`, '0', '-51'], // keep last 50
     ]);
   } catch { /* a missed notification must never break the grant */ }
 }
@@ -959,8 +959,8 @@ module.exports = async function handler(req, res) {
           ts:          now,
         });
         kvPipeline([
-          ['ZADD',            `notifs:${ownerClerkId}`, String(now), notif],
-          ['ZREMRANGEBYRANK', `notifs:${ownerClerkId}`, '0', '-51'], // keep last 50
+          ['ZADD',            `notifs-mc:${cleanTarget}`, String(now), notif],
+          ['ZREMRANGEBYRANK', `notifs-mc:${cleanTarget}`, '0', '-51'], // keep last 50
         ]).catch(() => {});
       }
     } catch {}

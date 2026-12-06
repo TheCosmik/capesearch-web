@@ -13,7 +13,7 @@
 // GET /api/follow?action=followers&uuid=&limit=50
 //   Returns: { followers: [{name, mcUuid}] }
 //
-// GET /api/follow?action=notifications           (Authorization token required)
+// GET /api/follow?action=notifications[&mcUuid=]  (Authorization token required; mcUuid = the account whose inbox to read)
 //   Returns: { notifications: [{type,fromName,fromMcUuid,profileUuid,ts,seen}], unseenCount: N }
 //
 // GET /api/follow?action=mark-seen              (Authorization token required)
@@ -25,8 +25,10 @@
 //   follower-display:{targetUuid}:{member}      STRING JSON {name, mcUuid}
 //   following:{clerkUserId}                     OLD per-login list, moved onto the accounts once by migrateFollows()
 //   follow-migrated:{clerkUserId}               '1' once that move is done
-//   notifs:{clerkUserId}                        ZSET  score=ts, member=JSON notif (last 50)
-//   notifs-seen:{clerkUserId}                   STRING last-seen timestamp
+//   notifs-mc:{mcUuid}                          ZSET  score=ts, member=JSON notif (last 50)  one inbox per Minecraft account
+//   notifs-seen-mc:{mcUuid}                     STRING last-seen timestamp
+//   notifs:{clerkUserId} / notifs-seen:{clerkUserId}   OLD per-login inbox, moved onto the accounts once by migrateNotifs()
+//   notifs-migrated:{clerkUserId}               '1' once that move is done
 
 const { authUser, unauthorized } = require('../lib/auth');
 
@@ -87,6 +89,50 @@ async function ensureMigrated(url, token, clerkId) {
     if (!Array.isArray(res) || res[res.length - 1] === null) return;   // the write failed: leave the old list alone and retry next time
   }
   await kvPipeline(url, token, [['SET', `follow-migrated:${clerkId}`, '1']]);
+}
+
+// The viewer's linked accounts and which one is selected (?mcUuid=, falling back to the first).
+async function activeAccount(url, token, clerkId, wanted) {
+  const [raw] = await kvPipeline(url, token, [['GET', `user-minecraft:${clerkId}`]]);
+  let accounts = [];
+  try { const p = raw ? JSON.parse(raw) : []; accounts = Array.isArray(p) ? p : [p]; } catch {}
+  const norm = u => String(u || '').replace(/-/g, '').toLowerCase();
+  const want = norm(wanted);
+  const acc = accounts.find(a => norm(a.minecraftUuid) === want) || accounts[0];
+  return { uuid: acc ? norm(acc.minecraftUuid) : '', accounts: accounts.map(a => norm(a.minecraftUuid)).filter(Boolean) };
+}
+
+// Moves a login's OLD single inbox onto the Minecraft accounts it was about (each notification carries
+// profileUuid). Runs at most once per login; harmless if run twice.
+async function migrateNotifs(url, token, clerkId, accountUuids) {
+  const [done] = await kvPipeline(url, token, [['GET', `notifs-migrated:${clerkId}`]]);
+  if (done) return;
+  const [raw, seenRaw] = await kvPipeline(url, token, [
+    ['ZRANGE', `notifs:${clerkId}`, '0', '-1', 'WITHSCORES'],
+    ['GET', `notifs-seen:${clerkId}`],
+  ]);
+  const first = accountUuids[0] || '';
+  const list = [];
+  if (Array.isArray(raw)) for (let i = 0; i + 1 < raw.length; i += 2) list.push({ m: String(raw[i]), ts: String(raw[i + 1]) });
+  if (list.length && !first) return;               // nothing to attach them to yet: try again later
+  if (list.length) {
+    const cmds = [];
+    const targets = new Set(accountUuids);
+    list.forEach(x => {
+      let n = null; try { n = JSON.parse(x.m); } catch {}
+      const u = n && HEX32.test(String(n.profileUuid || '')) ? String(n.profileUuid) : first;
+      targets.add(u);
+      cmds.push(['ZADD', `notifs-mc:${u}`, x.ts, x.m]);
+    });
+    targets.forEach(u => {
+      cmds.push(['ZREMRANGEBYRANK', `notifs-mc:${u}`, '0', '-51']);
+      if (seenRaw) cmds.push(['SET', `notifs-seen-mc:${u}`, String(seenRaw), 'NX']);   // keep "already seen" as it was
+    });
+    cmds.push(['DEL', `notifs:${clerkId}`], ['DEL', `notifs-seen:${clerkId}`]);
+    const res = await kvPipeline(url, token, cmds);
+    if (!Array.isArray(res) || res[res.length - 1] === null) return;   // write failed: leave the old inbox alone, retry later
+  }
+  await kvPipeline(url, token, [['SET', `notifs-migrated:${clerkId}`, '1']]);
 }
 
 module.exports = async function handler(req, res) {
@@ -181,8 +227,8 @@ module.exports = async function handler(req, res) {
               ts:          now,
             });
             await kvPipeline(url, token, [
-              ['ZADD',             `notifs:${ownerClerkId}`, String(now), notif],
-              ['ZREMRANGEBYRANK',  `notifs:${ownerClerkId}`, '0', '-51'],  // keep last 50
+              ['ZADD',             `notifs-mc:${cleanTarget}`, String(now), notif],
+              ['ZREMRANGEBYRANK',  `notifs-mc:${cleanTarget}`, '0', '-51'],  // keep last 50
             ]);
           }
         }
@@ -325,9 +371,12 @@ module.exports = async function handler(req, res) {
     if (!clerkUserId) return unauthorized(res);
     if (!url || !token) return res.status(200).json({ notifications: [], unseenCount: 0 });
 
+    const acct = await activeAccount(url, token, clerkUserId, req.query.mcUuid);
+    if (!acct.uuid) return res.status(200).json({ notifications: [], unseenCount: 0 });
+    await migrateNotifs(url, token, clerkUserId, acct.accounts);
     const [members, seenRaw] = await kvPipeline(url, token, [
-      ['ZREVRANGE', `notifs:${clerkUserId}`, '0', '19'],
-      ['GET',       `notifs-seen:${clerkUserId}`],
+      ['ZREVRANGE', `notifs-mc:${acct.uuid}`, '0', '19'],
+      ['GET',       `notifs-seen-mc:${acct.uuid}`],
     ]);
     const seenTs = parseInt(seenRaw) || 0;
     const notifications = [];
@@ -356,9 +405,11 @@ module.exports = async function handler(req, res) {
     const clerkUserId = await authUser(req);
     if (!clerkUserId) return unauthorized(res);
     if (url && token) {
-      await kvPipeline(url, token, [
-        ['SET', `notifs-seen:${clerkUserId}`, String(Date.now())],
-      ]);
+      const acct = await activeAccount(url, token, clerkUserId, req.query.mcUuid);
+      if (acct.uuid) {
+        await migrateNotifs(url, token, clerkUserId, acct.accounts);
+        await kvPipeline(url, token, [['SET', `notifs-seen-mc:${acct.uuid}`, String(Date.now())]]);
+      }
     }
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ ok: true });

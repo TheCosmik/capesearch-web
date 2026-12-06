@@ -100,9 +100,9 @@ async function grantPerks(cleanUuid, packages) {
             profileUuid: cleanUuid,
             ts: now + i,
           });
-          cmds.push(['ZADD', `notifs:${owner}`, String(now + i), notif]);
+          cmds.push(['ZADD', `notifs-mc:${cleanUuid}`, String(now + i), notif]);
         });
-        cmds.push(['ZREMRANGEBYRANK', `notifs:${owner}`, '0', '-51']);
+        cmds.push(['ZREMRANGEBYRANK', `notifs-mc:${cleanUuid}`, '0', '-51']);
       }
     } catch { /* never block a purchase on a notification */ }
   }

@@ -3,10 +3,10 @@
 // Loaded on every public page. Asks the server which theme is active (admins/owners switch it in the
 // admin panel → Holidays) and, if one is, decorates the page. Turning it off removes everything.
 //
-//   GET /api/player-textures?action=get-holiday  →  { theme: 'christmas' | null }
+//   GET /api/player-textures?action=get-holiday  →  { theme: 'christmas' | 'halloween' | null }
 //
-// Preview without switching it on for everyone: add ?holiday=christmas to any page URL (?holiday=off to hide).
-// Visitors can turn the falling snow off with the ❄ button; that choice is remembered (localStorage cs-snow).
+// Preview without switching it on for everyone: add ?holiday=christmas or ?holiday=halloween to any page URL (?holiday=off to hide).
+// Visitors can turn the falling snow / flying bats off with the button in the corner; that choice is remembered (localStorage cs-snow / cs-bats).
 (function () {
   'use strict';
   var CACHE_KEY = 'cs-holiday';
@@ -189,7 +189,232 @@
     };
   }
 
-  var THEMES = { christmas: christmas };
+  // ── Halloween ───────────────────────────────────────────────────────────────
+  var HALLOWEEN_CSS = [
+    /* string lights under the nav bar (orange / purple / green), same layout as the Christmas lights */
+    '.hol-lights-wrap{position:relative;height:0;z-index:98;pointer-events:none}',
+    '.hol-lights{position:absolute;top:0;left:0;right:0;height:78px;margin:0;padding:14px 0 0;list-style:none;white-space:nowrap;overflow:hidden;text-align:center;pointer-events:none}',
+    '.hol-lights li{position:relative;display:inline-block;width:11px;height:24px;margin:0 22px;border-radius:50%;background:var(--c);box-shadow:0 4px 22px 3px var(--c);animation:holflash 1.6s ease-in-out infinite alternate;animation-delay:var(--d)}',
+    '.hol-lights li:nth-child(odd){transform:translateY(5px) rotate(-8deg)}',
+    '.hol-lights li:nth-child(even){transform:translateY(12px) rotate(7deg)}',
+    '.hol-lights li::before{content:"";position:absolute;top:-6px;left:1px;width:9px;height:9px;border-radius:3px;background:#5b3a8c;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35)}',
+    '.hol-lights li::after{content:"";position:absolute;top:-17px;left:6px;width:55px;height:19px;border-bottom:2px solid #5b3a8c;border-radius:50%}',
+    '.hol-lights li:last-child::after{display:none}',
+    '@keyframes holflash{0%{opacity:1;filter:brightness(1.15)}100%{opacity:.35;box-shadow:0 4px 10px 0 var(--c);filter:brightness(.8)}}',
+    'html.hol-hween .hero{position:relative;border-top:30px solid transparent}',
+    'html.hol-hween .phdr{position:relative;border-top:44px solid transparent}',
+    /* cobwebs in the top corners and a spider on a thread */
+    '.hw-web{position:absolute;top:0;left:0;width:118px;height:118px;opacity:.55;pointer-events:none}',
+    '.hw-web.r{left:auto;right:0;transform:scaleX(-1)}',
+    '.hw-spider{position:absolute;top:0;right:74px;width:0;height:30px;border-left:1px solid #cbd5e1;animation:hwdrop 4.5s ease-in-out infinite alternate;pointer-events:none}',
+    '.hw-spider svg{position:absolute;left:-10px;bottom:-17px;width:20px;height:20px}',
+    '@keyframes hwdrop{0%{height:26px}100%{height:74px}}',
+    /* graveyard + pumpkins along the bottom of the page header */
+    '.hw-ground{position:absolute;left:0;bottom:-1px;width:100%;height:46px;background-repeat:repeat-x;background-position:left bottom;background-size:auto 46px;pointer-events:none;z-index:1}',
+    /* greeting on the home page */
+    '.hol-greet{display:inline-flex;align-items:center;gap:.45rem;background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.4);color:#fdba74;border-radius:999px;padding:.25rem .8rem;font-size:.78rem;font-weight:700;margin-bottom:1rem;letter-spacing:.02em}',
+    /* orange accents */
+    'html.hol-hween .sec-title .ic{color:#fb923c}',
+    'html.hol-hween .tab.on{background:rgba(249,115,22,.12);border-color:#fb923c;color:#fdba74}',
+    'html.hol-hween .pill-new{background:linear-gradient(90deg,#f97316,#fb923c)!important;color:#fff!important}',
+    /* flying bats + visitor toggle */
+    '#hol-bats{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}',
+    '.hol-toggle{position:fixed;right:14px;bottom:14px;z-index:200;background:var(--card,#182030);border:1px solid var(--bdr2,#2d3f5e);color:var(--txt,#f1f5f9);border-radius:999px;padding:.45rem .85rem;font-size:.8rem;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);font-family:inherit}',
+    '.hol-toggle:hover{border-color:#fb923c}',
+    '@media(max-width:640px){.hw-web{width:78px;height:78px}.hw-spider{right:40px}}',
+    '@media(prefers-reduced-motion:reduce){.hol-lights li,.hw-spider{animation:none}}',
+  ].join('\n');
+
+  // quarter cobweb drawn from the top-left corner (mirrored for the right corner with CSS)
+  function webSvg(cls) {
+    var A = [0, 22.5, 45, 67.5, 90], R = [28, 54, 80, 106], d = '', rad = Math.PI / 180;
+    A.forEach(function (a) { d += 'M0 0L' + (Math.cos(a * rad) * 108).toFixed(1) + ' ' + (Math.sin(a * rad) * 108).toFixed(1); });
+    R.forEach(function (r) {
+      for (var i = 0; i < A.length - 1; i++) {
+        var a0 = A[i] * rad, a1 = A[i + 1] * rad, am = (a0 + a1) / 2;
+        d += 'M' + (Math.cos(a0) * r).toFixed(1) + ' ' + (Math.sin(a0) * r).toFixed(1) +
+          'Q' + (Math.cos(am) * r * 0.8).toFixed(1) + ' ' + (Math.sin(am) * r * 0.8).toFixed(1) + ' ' +
+          (Math.cos(a1) * r).toFixed(1) + ' ' + (Math.sin(a1) * r).toFixed(1);
+      }
+    });
+    return '<svg class="hw-web ' + cls + '" viewBox="0 0 110 110" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round"/></svg>';
+  }
+  var SPIDER_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><g stroke="#a78bfa" stroke-width="1.2" fill="none" stroke-linecap="round">' +
+    '<path d="M6 9L1 5M6 11L1 12M7 13L3 18M7 7L4 2M14 9L19 5M14 11L19 12M13 13L17 18M13 7L16 2"/></g>' +
+    '<circle cx="10" cy="12" r="5" fill="#1e1033" stroke="#a78bfa" stroke-width="1"/><circle cx="10" cy="6.5" r="3" fill="#1e1033" stroke="#a78bfa" stroke-width="1"/>' +
+    '<circle cx="8.8" cy="6" r=".9" fill="#fb923c"/><circle cx="11.2" cy="6" r=".9" fill="#fb923c"/></svg>';
+
+  // One repeating tile of ground with a pumpkin, a tombstone and a small pumpkin
+  function groundTile() {
+    function pumpkin(cx, s) {
+      return '<g transform="translate(' + cx + ' 34) scale(' + s + ') translate(' + (-cx) + ' -34)">' +
+        '<ellipse cx="' + cx + '" cy="23" rx="12" ry="9.5" fill="#f97316"/>' +
+        '<path d="M' + (cx - 5) + ' 14.5Q' + (cx - 10) + ' 23 ' + (cx - 5) + ' 31.5M' + (cx + 5) + ' 14.5Q' + (cx + 10) + ' 23 ' + (cx + 5) + ' 31.5" stroke="#c2410c" stroke-width="1.4" fill="none"/>' +
+        '<rect x="' + (cx - 1.6) + '" y="11" width="3.2" height="4.5" rx="1" fill="#4d7c0f"/>' +
+        '<path d="M' + (cx - 6.5) + ' 20l3-2.4 1 3zM' + (cx + 6.5) + ' 20l-3-2.4-1 3z" fill="#3b0764"/>' +
+        '<path d="M' + (cx - 6) + ' 25.5l2 2 2-2 2 2 2-2 2 2" stroke="#3b0764" stroke-width="1.5" fill="none" stroke-linejoin="round"/></g>';
+    }
+    function tomb(cx) {
+      return '<path d="M' + (cx - 7) + ' 34V21Q' + (cx - 7) + ' 12 ' + cx + ' 12Q' + (cx + 7) + ' 12 ' + (cx + 7) + ' 21V34Z" fill="#2b1a4a" stroke="#4c3380" stroke-width="1"/>' +
+        '<path d="M' + cx + ' 16V24M' + (cx - 3) + ' 19H' + (cx + 3) + '" stroke="#7c5cc4" stroke-width="1.3" stroke-linecap="round"/>';
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="34" viewBox="0 0 360 34">' +
+      '<path d="M0 34V30Q22 26 45 30T90 30T135 30T180 30T225 30T270 30T315 30T360 30V34Z" fill="#140a24" stroke="#3b2266" stroke-width="1"/>' +
+      pumpkin(90, 1) + tomb(235) + pumpkin(318, 0.7) + '</svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
+  function halloween() {
+    var added = [];
+    var root = document.documentElement;
+    root.classList.add('hol-hween');
+    root.setAttribute('data-hol-page', (location.pathname.replace(/^\/|\.html$/g, '') || 'index').split('/')[0]);
+
+    var style = document.createElement('style');
+    style.id = 'hol-style';
+    style.textContent = HALLOWEEN_CSS;
+    document.head.appendChild(style);
+    added.push(style);
+
+    // String lights, cobwebs and the spider, just under the nav bar
+    var wrap = document.createElement('div');
+    wrap.className = 'hol-lights-wrap';
+    wrap.innerHTML = '<ul class="hol-lights" aria-hidden="true"></ul>' + webSvg('l') + webSvg('r') + '<div class="hw-spider" aria-hidden="true">' + SPIDER_SVG + '</div>';
+    var nav = document.querySelector('nav.nav');
+    if (nav && nav.parentNode) nav.parentNode.insertBefore(wrap, nav.nextSibling);
+    else document.body.insertBefore(wrap, document.body.firstChild);
+    added.push(wrap);
+    var ul = wrap.firstChild;
+    var COLORS = ['#f97316', '#a855f7', '#84cc16', '#fb923c', '#8b5cf6', '#f97316'];
+    function buildLights() {
+      var n = Math.ceil(window.innerWidth / 55) + 1, h = '';
+      for (var i = 0; i < n; i++) h += '<li style="--c:' + COLORS[i % COLORS.length] + ';--d:' + ((i % 3) * 0.4 + (i % 2) * 0.2).toFixed(1) + 's"></li>';
+      ul.innerHTML = h;
+    }
+    buildLights();
+
+    // Graveyard along the bottom of the page header; greeting on the home page
+    var header = document.querySelector('.hero') || document.querySelector('.phdr');
+    var headerPB = null;
+    if (header) {
+      headerPB = header.style.paddingBottom;
+      var pb = parseFloat(getComputedStyle(header).paddingBottom) || 0;
+      header.style.paddingBottom = (pb + 32) + 'px';
+      var ground = document.createElement('div');
+      ground.className = 'hw-ground';
+      ground.setAttribute('aria-hidden', 'true');
+      ground.style.backgroundImage = 'url("' + groundTile() + '")';
+      header.appendChild(ground);
+      added.push(ground);
+    }
+    var heroWrap = document.querySelector('.hero .wrap');
+    if (heroWrap) {
+      var greet = document.createElement('div');
+      greet.className = 'hol-greet';
+      greet.textContent = '🎃 Happy Halloween from CapeSearch';
+      heroWrap.insertBefore(greet, heroWrap.firstChild);
+      added.push(greet);
+    }
+
+    // Flying bats + the visitor's on/off button
+    var cv = document.createElement('canvas');
+    cv.id = 'hol-bats';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hol-toggle';
+    document.body.appendChild(cv);
+    document.body.appendChild(btn);
+    added.push(cv, btn);
+
+    var ctx = cv.getContext('2d'), bats = [], W = 0, H = 0, raf = null;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var on = false;
+    function mk(anywhere) {
+      var dir = Math.random() < 0.5 ? -1 : 1;
+      return {
+        x: anywhere ? Math.random() * W : (dir > 0 ? -50 : W + 50),
+        y: H * 0.06 + Math.random() * H * 0.62,
+        vx: (0.8 + Math.random() * 1.4) * dir,
+        s: 0.7 + Math.random() * 0.7,
+        wob: 14 + Math.random() * 30,
+        ph: Math.random() * 6.28,
+        fs: 0.014 + Math.random() * 0.008,
+      };
+    }
+    function size() {
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var want = Math.max(4, Math.min(11, Math.round(W / 130)));
+      while (bats.length < want) bats.push(mk(true));
+      bats.length = want;
+    }
+    function drawBat(x, y, s, flap) {
+      var tip = -9 + flap * 13;                       // wing tip height: flap -1..1
+      ctx.save();
+      ctx.translate(x, y); ctx.scale(s, s);
+      ctx.fillStyle = '#1e1033'; ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.1; ctx.lineJoin = 'round';
+      for (var side = -1; side <= 1; side += 2) {      // left and right wing
+        ctx.save(); ctx.scale(side, 1);
+        ctx.beginPath();
+        ctx.moveTo(2, -2);
+        ctx.quadraticCurveTo(15, tip - 9, 31, tip);
+        ctx.quadraticCurveTo(28, tip + 6, 23, tip + 5);
+        ctx.quadraticCurveTo(21, tip + 11, 15, tip + 8);
+        ctx.quadraticCurveTo(12, tip + 13, 7, tip + 9);
+        ctx.quadraticCurveTo(5, 6, 2, 7);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.ellipse(0, 2, 4, 7.5, 0, 0, 6.283); ctx.fill(); ctx.stroke();            // body
+      ctx.beginPath(); ctx.arc(0, -6, 3.6, 0, 6.283); ctx.fill(); ctx.stroke();                     // head
+      ctx.beginPath(); ctx.moveTo(-3.2, -7.5); ctx.lineTo(-2.6, -13); ctx.lineTo(-0.4, -9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(3.2, -7.5); ctx.lineTo(2.6, -13); ctx.lineTo(0.4, -9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.arc(-1.4, -6.3, 0.8, 0, 6.283); ctx.arc(1.4, -6.3, 0.8, 0, 6.283); ctx.fill();   // glowing eyes
+      ctx.restore();
+    }
+    function tick(t) {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < bats.length; i++) {
+        var b = bats[i];
+        b.x += b.vx;
+        if ((b.vx > 0 && b.x > W + 60) || (b.vx < 0 && b.x < -60)) { bats[i] = mk(false); continue; }
+        drawBat(b.x, b.y + Math.sin(b.x * 0.012 + b.ph) * b.wob, b.s, Math.sin(t * b.fs + b.ph));
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function setBats(v, remember) {
+      on = v;
+      if (remember) { try { localStorage.setItem('cs-bats', v ? 'on' : 'off'); } catch (e) {} }
+      btn.textContent = '🦇 Bats: ' + (v ? 'on' : 'off');
+      if (v && !raf) { size(); raf = requestAnimationFrame(tick); }
+      if (!v && raf) { cancelAnimationFrame(raf); raf = null; ctx.clearRect(0, 0, W, H); }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('cs-bats'); } catch (e) {}
+    btn.addEventListener('click', function () { setBats(!on, true); });
+    setBats(saved ? saved === 'on' : !reduce, false);
+
+    var rt;
+    function onResize() {
+      clearTimeout(rt);
+      rt = setTimeout(function () { buildLights(); if (on) size(); }, 200);
+    }
+    window.addEventListener('resize', onResize);
+
+    return function remove() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      window.removeEventListener('resize', onResize);
+      added.forEach(function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); });
+      if (header) header.style.paddingBottom = headerPB || '';
+      root.classList.remove('hol-hween');
+      root.removeAttribute('data-hol-page');
+    };
+  }
+
+  var THEMES = { christmas: christmas, halloween: halloween };
 
   function apply(theme) {
     theme = THEMES[theme] ? theme : null;
